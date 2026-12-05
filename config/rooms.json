@@ -1,0 +1,8 @@
+{
+  "nursery": { "label": "Nursery", "base": 50, "growth": 3, "maxLevel": 3 },
+  "store": { "label": "Food store", "base": 40, "growth": 1.6, "maxLevel": 5, "storage": 200 },
+  "farm": { "label": "Fungus farm", "base": 120, "growth": 2, "maxLevel": 5, "foodPerSecond": 1.5 },
+  "dorm": { "label": "Dormitory", "base": 80, "growth": 1.5, "maxLevel": 1, "pop": 8 },
+  "barracks": { "label": "Barracks", "base": 150, "growth": 1.8, "maxLevel": 4, "housing": 4, "attack": 0.05 },
+  "vault": { "label": "Treasure vault", "base": 200, "growth": 1, "maxLevel": 1 }
+}

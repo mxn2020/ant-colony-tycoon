@@ -1,0 +1,22 @@
+{
+  "topsoil": "#8B5E3C",
+  "topsoilDug": "#C4A574",
+  "clay": "#B5683A",
+  "clayDug": "#E0A06A",
+  "roots": "#6E4B2A",
+  "rootsDug": "#A67C52",
+  "rock": "#7D7F86",
+  "grass": "#7ED957",
+  "sky": "#BFEAFF",
+  "amber": "#FFC857",
+  "food": "#FFD54A",
+  "jelly": "#FF8FD0",
+  "danger": "#FF5A5A",
+  "queued": "#FFF3D6",
+  "crystal": "#9FD7FF",
+  "worker": "#E0B15A",
+  "digger": "#8D6A45",
+  "soldier": "#D85A4A",
+  "enemy": "#4A3048",
+  "queen": "#F2D16B"
+}

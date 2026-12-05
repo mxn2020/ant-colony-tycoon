@@ -1,0 +1,18 @@
+{
+  "names": [
+    "Amber Drop",
+    "Old Coin",
+    "Tiny Fossil",
+    "Shiny Pebble",
+    "Glass Bead",
+    "Seed Pearl",
+    "Acorn Cap",
+    "Beetle Shell",
+    "Fossil Fern",
+    "Root Crystal",
+    "Silver Thimble",
+    "Golden Crumb"
+  ],
+  "jellyAt": [3, 6, 9, 12],
+  "jellyGrant": [5, 10, 15, 25]
+}

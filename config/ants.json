@@ -1,0 +1,5 @@
+{
+  "worker": { "hatchBase": 10, "hatchGrowth": 1.12, "hatchSeconds": 6, "foodPerSecond": 0.4 },
+  "digger": { "hatchBase": 25, "hatchGrowth": 1.15, "hatchSeconds": 10, "digPower": 1 },
+  "soldier": { "hatchBase": 40, "hatchGrowth": 1.12, "hatchSeconds": 14, "health": 30, "attack": 6 }
+}

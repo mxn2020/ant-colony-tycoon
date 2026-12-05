@@ -1,0 +1,9 @@
+{
+  "layers": [
+    { "name": "topsoil", "from": 1, "to": 8, "hardness": 6, "level": 1 },
+    { "name": "clay", "from": 9, "to": 16, "hardness": 20, "level": 3 },
+    { "name": "roots", "from": 17, "to": 24, "hardness": 60, "level": 5 }
+  ],
+  "rockHardness": 150,
+  "crystalRow": 25
+}

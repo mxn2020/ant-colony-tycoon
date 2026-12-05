@@ -1,0 +1,8 @@
+{
+  "appetite": { "label": "Royal appetite", "costs": [3, 6, 10, 15, 22, 30] },
+  "brood": { "label": "Brood boost", "costs": [4, 8, 14, 22, 32] },
+  "call": { "label": "Queen's call", "costs": [5, 9, 15, 24, 36] },
+  "armor": { "label": "Royal armor", "costs": [4, 8, 13, 20, 30] },
+  "rest": { "label": "Royal rest", "costs": [6, 12, 20, 32] },
+  "spirit": { "label": "Colony spirit", "costs": [3, 6, 10, 16, 24] }
+}

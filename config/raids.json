@@ -1,0 +1,6 @@
+{
+  "spider": { "name": "Spider", "health": 24, "attack": 4, "flying": false, "level": 1 },
+  "beetle": { "name": "Beetle", "health": 60, "attack": 5, "flying": false, "level": 3, "armor": 0.3 },
+  "wasp": { "name": "Wasp", "health": 18, "attack": 6, "flying": true, "level": 5 },
+  "boss": { "name": "Centipede", "health": 600, "attack": 14, "flying": false, "level": 6 }
+}

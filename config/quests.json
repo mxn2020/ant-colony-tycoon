@@ -1,0 +1,14 @@
+{
+  "pool": [
+    { "id": "dig", "need": 15, "text": "Dig 15 cells" },
+    { "id": "hatch", "need": 10, "text": "Hatch 10 ants" },
+    { "id": "raid", "need": 1, "text": "Survive a raid" },
+    { "id": "earn", "need": 0, "text": "Earn a food hoard" },
+    { "id": "build", "need": 1, "text": "Build a chamber" },
+    { "id": "treasure", "need": 1, "text": "Find a treasure" },
+    { "id": "call", "need": 1, "text": "Use the queen's call" },
+    { "id": "soldiers", "need": 3, "text": "Hatch 3 soldiers" },
+    { "id": "jelly", "need": 1, "text": "Spend royal jelly" },
+    { "id": "level", "need": 1, "text": "Raise the colony level" }
+  ]
+}
