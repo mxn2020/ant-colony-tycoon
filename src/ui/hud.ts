@@ -43,7 +43,8 @@ export function paintHud(state: GameState): void {
     setText(`#cost-${type}`, fmt(cost));
     document.querySelector(`[data-hatch="${type}"]`)?.classList.toggle("dim", state.food < cost || full);
   }
-  document.querySelector("#food")?.classList.toggle("flash", state.waste || state.food >= cap);
+  // Store-full warning only when food is really being wasted, and not in the first minute (the start is full by design).
+  document.querySelector("#food")?.classList.toggle("flash", state.waste && state.activeMs > 60000);
   const hint = document.querySelector("#hint");
   if (hint) {
     hint.textContent = hintText(state);
