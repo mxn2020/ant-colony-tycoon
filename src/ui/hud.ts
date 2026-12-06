@@ -11,13 +11,8 @@ export function mountHud(): void {
   if (!top || !bar) {
     return;
   }
-  top.innerHTML = [
-    `<span id="food"></span>`,
-    `<span id="rate"></span>`,
-    `<span id="jelly"></span>`,
-    `<span id="pop"></span>`,
-    `<span id="level"></span>`,
-  ].join("");
+  const chip = (id: string, cls: string): string => `<span id="${id}" class="chip ${cls}"><i></i><b></b></span>`;
+  top.innerHTML = [chip("food", "c-food"), chip("rate", "c-rate"), chip("jelly", "c-jelly"), chip("pop", "c-pop"), chip("level", "c-level")].join("");
   bar.innerHTML = [
     hatchButton("worker", "Worker"),
     hatchButton("digger", "Digger"),
@@ -32,22 +27,23 @@ export function mountHud(): void {
 }
 
 function hatchButton(type: string, label: string): string {
-  return `<button type="button" data-hatch="${type}">${label} <b id="cost-${type}"></b></button>`;
+  return `<button type="button" class="hatch" data-hatch="${type}"><span>${label}</span><b id="cost-${type}"></b></button>`;
 }
 
 export function paintHud(state: GameState): void {
-  setText("#food", `Food ${fmt(state.food)}/${fmt(storageCap(state))}`);
-  setText("#rate", `${foodPerSecond(state).toFixed(1)} /s`);
-  setText("#jelly", `Jelly ${fmt(state.jelly)}`);
-  setText("#pop", `Ants ${population(state)}/${popCap(state)}`);
-  setText("#level", `Level ${state.colonyLevel}`);
-  setText("#cost-worker", fmt(hatchCost(state, "worker")));
-  setText("#cost-digger", fmt(hatchCost(state, "digger")));
-  setText("#cost-soldier", fmt(hatchCost(state, "soldier")));
-  const food = document.querySelector("#food");
-  if (food) {
-    food.classList.toggle("flash", state.waste);
+  const cap = storageCap(state);
+  setText("#food b", `${fmt(state.food)}/${fmt(cap)}`);
+  setText("#rate b", `${foodPerSecond(state).toFixed(1)}/s`);
+  setText("#jelly b", fmt(state.jelly));
+  setText("#pop b", `${population(state)}/${popCap(state)}`);
+  setText("#level b", `Lv ${state.colonyLevel}`);
+  const full = population(state) >= popCap(state);
+  for (const type of ["worker", "digger", "soldier"] as const) {
+    const cost = hatchCost(state, type);
+    setText(`#cost-${type}`, fmt(cost));
+    document.querySelector(`[data-hatch="${type}"]`)?.classList.toggle("dim", state.food < cost || full);
   }
+  document.querySelector("#food")?.classList.toggle("flash", state.waste || state.food >= cap);
   const hint = document.querySelector("#hint");
   if (hint) {
     hint.textContent = hintText(state);
