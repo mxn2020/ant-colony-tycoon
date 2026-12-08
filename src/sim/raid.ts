@@ -1,3 +1,4 @@
+import { emit } from "./events";
 import { config } from "./config";
 import { bump, toast } from "./meta";
 import { attackBonus, callCooldown } from "./rules";
@@ -162,6 +163,7 @@ function finishRaid(state: GameState, win: boolean): void {
     }
     bump(state, "raid", 1);
     toast(state, config.texts.win);
+    emit({ k: "won" });
   } else {
     raid.outcome = "lose";
     state.food *= 1 - config.economy.lossFood;
@@ -170,6 +172,7 @@ function finishRaid(state: GameState, win: boolean): void {
       room.damagedUntil = state.activeMs + config.economy.damageSeconds * 1000;
     }
     toast(state, config.texts.lose);
+    emit({ k: "lost" });
   }
   state.panel = "raid";
   state.nextRaidAt = state.activeMs / 1000 + config.economy.raidEverySeconds;

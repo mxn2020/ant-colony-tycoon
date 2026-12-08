@@ -3,6 +3,7 @@ import { fmt } from "../sim/format";
 import { population } from "../sim/query";
 import { foodPerSecond, hatchCost, popCap, storageCap } from "../sim/rules";
 import { wantedSoldiers } from "../sim/raid";
+import { nextGoal } from "../sim/meta";
 import type { GameState } from "../sim/types";
 
 export function mountHud(): void {
@@ -45,6 +46,7 @@ export function paintHud(state: GameState): void {
   }
   // Store-full warning only when food is really being wasted, and not in the first minute (the start is full by design).
   document.querySelector("#food")?.classList.toggle("flash", state.waste && state.activeMs > 60000);
+  setText("#goal", nextGoal(state));
   const hint = document.querySelector("#hint");
   if (hint) {
     hint.textContent = hintText(state);

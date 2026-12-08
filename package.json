@@ -1,13 +1,15 @@
 {
   "name": "ant-colony-tycoon",
   "private": true,
-  "version": "0.1.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:cg": "tsc --noEmit && BUILD_TARGET=cg vite build",
+    "deploy:test": "tsc --noEmit && BUILD_TARGET=cg TEST_BUILD=1 vite build && printf '/*\\n  X-Robots-Tag: noindex\\n' > dist-test/_headers && node tools/share-package.mjs && npx -y wrangler@4 deploy -c wrangler.test.jsonc"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

@@ -1,9 +1,13 @@
 import { applyOffline, ensureQuests, rollStreak } from "./meta";
 import { createGame } from "./map";
 import type { GameState } from "./types";
+import { local, type Store } from "../platform/types";
 import { SAVE_VERSION } from "./types";
 
 const KEY = "ant-colony-tycoon";
+/** Where the save lives: the browser, or the player's account on the site. Set once the site is ready. */
+let store: Store = local;
+export const useStore = (s: Store): void => { store = s; };
 
 export function loadGame(now: number): GameState {
   const fresh = read();
@@ -18,7 +22,7 @@ export function loadGame(now: number): GameState {
 
 function read(): GameState | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = store.get(KEY);
     if (!raw) {
       return null;
     }
@@ -41,9 +45,9 @@ export function migrate(data: Partial<GameState>): GameState | null {
 
 export function saveGame(state: GameState): void {
   state.savedAt = Date.now();
-  localStorage.setItem(KEY, JSON.stringify(state));
+  store.set(KEY, JSON.stringify(state));
 }
 
 export function clearGame(): void {
-  localStorage.removeItem(KEY);
+  store.remove(KEY);
 }

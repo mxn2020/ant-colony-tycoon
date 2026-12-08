@@ -1,34 +1,41 @@
-import shell from "@geenius/shell";
+import { platform } from "#platform";
 import { nullAds } from "./ads/nullAds";
 import { pumpMusic, suspend, unlock } from "./audio/tones";
-import { localPlatform } from "./platform/localPlatform";
 import { ensureQuests } from "./sim/meta";
-import { loadGame, saveGame } from "./sim/save";
+import { loadGame, saveGame, useStore } from "./sim/save";
 import { step } from "./sim/tick";
 import { bindInput } from "./ui/input";
 import { mountHud, paintHud } from "./ui/hud";
 import { paintPanel } from "./ui/panels";
 import { makeView } from "./view/boot";
 import { paintWorld, resize } from "./view/scene";
+import { playEvents } from "./view/react";
+import { paintGuide } from "./ui/guide";
+import { titleScreen } from "./ui/title";
 
 const canvas = document.querySelector("#view");
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("Missing view");
 }
 
-shell.init({ gameId: "ants", version: "0.1.0" });
-// The hub shell pauses on a hidden tab or a hub overlay: the colony stops and the audio holds until resume.
+await platform.init("4.0.0"); // the save may live in the player's account, so nothing starts before the site is ready
+useStore(platform.store());
+// The site pauses on a hidden tab or its own overlay: the colony stops and the audio holds until resume.
 let held = false;
-shell.onPause(() => { held = true; saveGame(state); suspend(); });
-shell.onResume(() => { held = false; last = performance.now(); unlock(state); });
+platform.onPause(() => { held = true; saveGame(state); suspend(); }, () => { held = false; last = performance.now(); unlock(state); });
 
 const ads = nullAds();
-const platform = localPlatform();
 const state = loadGame(Date.now());
 const view = makeView(canvas);
+// The site's own sound switch: it can only silence the game, never turn on what the player switched off.
+platform.onMute((off) => { if (off) { state.mute = true; suspend(); } });
 mountHud();
 bindInput(state, view, () => saveGame(state));
 
+/** When the player last did something: the ghost hand waits a moment before it helps. */
+let lastInput = performance.now();
+for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => { lastInput = performance.now(); });
+titleScreen(() => { unlock(state); lastInput = performance.now(); });
 let last = performance.now();
 let acc = 0;
 let savedAt = 0;
@@ -46,13 +53,15 @@ function frame(now: number): void {
       savedAt = state.activeMs;
       saveGame(state);
     }
-    pumpMusic(state, now);
+    pumpMusic(state);
   }
   ensureQuests(state, Date.now());
   resize(view);
+  playEvents(view);
   paintWorld(state, view);
   paintHud(state);
   paintPanel(state);
+  paintGuide(state, view, performance.now() - lastInput);
   requestAnimationFrame(frame);
 }
 
@@ -67,12 +76,9 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => saveGame(state));
 
-void ads.showMidgame("boot").then((result) => {
-  if (result === "shown" && platform.name !== "local") {
-    suspend();
-  }
-});
+void ads.showMidgame("boot");
 
-shell.gameplay.start();
-try { shell.loading.done(); } catch { /* portal notice can fail; the view is up */ }
+platform.gameplay(true);
+platform.loaded();
 requestAnimationFrame(frame);
+if (new URLSearchParams(location.search).has("debug")) (window as unknown as { game: object }).game = { state, view, step: (s: number) => { for (let i = 0; i < s * 20; i++) step(state, 0.05); } };

@@ -1,0 +1,6 @@
+{
+  "name": "ants-test",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist-test" },
+  "routes": [{ "pattern": "ants-test.geenius.fun", "custom_domain": true }]
+}

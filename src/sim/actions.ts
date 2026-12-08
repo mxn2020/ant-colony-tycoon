@@ -1,6 +1,7 @@
 import { config } from "./config";
 import { createGame } from "./map";
 import { bump, noteTreasure, toast } from "./meta";
+import { emit } from "./events";
 import { neighbors, roomAt } from "./query";
 import { closeRaid, placeTrap, useCall } from "./raid";
 import {
@@ -17,6 +18,7 @@ import {
 import type { AntType, Cell, GameState, RoomType } from "./types";
 
 export function say(state: GameState, text: string): string {
+  emit({ k: "no" });
   if (text) {
     toast(state, text);
   }
@@ -119,6 +121,7 @@ export function tryBuild(state: GameState, type: RoomType): string {
     return say(state, config.texts.poor);
   }
   state.food -= cost;
+  emit({ k: "built", col: cell.col, row: cell.row, up: !!existing });
   if (existing) {
     existing.level += 1;
   } else {
@@ -146,6 +149,8 @@ export function finishDig(state: GameState, cell: Cell): void {
   cell.queued = false;
   cell.progress = cell.hardness;
   state.stats.dug += 1;
+  emit({ k: "dug", col: cell.col, row: cell.row, food: cell.pocket });
+  if (cell.treasure) emit({ k: "treasure", col: cell.col, row: cell.row });
   if (cell.pocket > 0) {
     state.food += cell.pocket;
     bump(state, "earn", cell.pocket);

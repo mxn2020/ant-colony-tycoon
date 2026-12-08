@@ -1,3 +1,4 @@
+import { emit } from "./events";
 import { config } from "./config";
 import { dayGap, dayKey } from "./format";
 import { hashSeed, mulberry32 } from "./rng";
@@ -22,35 +23,35 @@ export function refreshLevel(state: GameState): void {
   if (next > state.colonyLevel) {
     state.colonyLevel = next;
     toast(state, `Colony level ${next}`);
+    emit({ k: "level", level: next });
     bump(state, "level", 1);
   }
 }
 
+/** What each colony level asks for. One list, so the level and the goal shown to the player can never disagree. */
+type Need = { what: string; have: (s: GameState) => number; need: number };
+const ants = (s: GameState) => s.workers + s.diggers + s.soldiers;
+const LEVELS: Need[][] = [
+  [{ what: "dig cells", have: (s) => s.stats.dug, need: 8 }],
+  [{ what: "dig cells", have: (s) => s.stats.dug, need: 16 }, { what: "ants", have: ants, need: 8 }],
+  [{ what: "raids won", have: (s) => s.stats.raidsWon, need: 1 }, { what: "chambers", have: (s) => s.stats.chambers, need: 3 }],
+  [{ what: "dig cells", have: (s) => s.stats.dug, need: 40 }, { what: "raids won", have: (s) => s.stats.raidsWon, need: 2 }],
+  [{ what: "raids won", have: (s) => s.stats.raidsWon, need: 4 }, { what: "treasures", have: (s) => s.treasures.length, need: 4 }],
+  [{ what: "beat the Centipede", have: (s) => s.stats.bosses, need: 1 }],
+  [{ what: "treasures", have: (s) => s.treasures.length, need: 12 }, { what: "beat the Centipede", have: (s) => s.stats.bosses, need: 1 }],
+];
+const met = (s: GameState, n: Need[]) => n.every((q) => q.have(s) >= q.need);
+
 function computeLevel(state: GameState): number {
   let level = 1;
-  const ants = state.workers + state.diggers + state.soldiers;
-  if (state.stats.dug >= 8) {
-    level = 2;
-  }
-  if (state.stats.dug >= 16 && ants >= 8) {
-    level = 3;
-  }
-  if (state.stats.raidsWon >= 1 && state.stats.chambers >= 3) {
-    level = 4;
-  }
-  if (state.stats.dug >= 40 && state.stats.raidsWon >= 2) {
-    level = 5;
-  }
-  if (state.stats.raidsWon >= 4 && state.treasures.length >= 4) {
-    level = 6;
-  }
-  if (state.stats.bosses >= 1) {
-    level = 7;
-  }
-  if (state.treasures.length >= 12 && state.stats.bosses >= 1) {
-    level = 8;
-  }
+  LEVELS.forEach((needs, i) => { if (met(state, needs)) level = i + 2; });
   return level;
+}
+/** The goal for the next colony level, with progress: "Level 3: dig cells 9/16 · ants 5/8". Empty at the top. */
+export function nextGoal(state: GameState): string {
+  const needs = LEVELS[state.colonyLevel - 1];
+  if (!needs) return "";
+  return `Level ${state.colonyLevel + 1}: ${needs.map((q) => `${q.what} ${Math.min(q.have(state), q.need)}/${q.need}`).join(" · ")}`;
 }
 
 export function ensureQuests(state: GameState, now: number): void {
@@ -87,6 +88,7 @@ export function claimQuest(state: GameState, id: string): string {
   state.food += rate * 300;
   state.jelly += 3 + (quest.id.length % 6);
   toast(state, "Quest complete");
+  emit({ k: "quest" });
   return "";
 }
 

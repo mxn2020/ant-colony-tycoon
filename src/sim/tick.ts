@@ -4,6 +4,7 @@ import { beginRaid, stepRaid } from "./raid";
 import { digPower, foodPerSecond, storageCap } from "./rules";
 import { config } from "./config";
 import type { GameState } from "./types";
+import { emit } from "./events";
 
 export function step(state: GameState, dt: number): void {
   state.nowMs += dt * 1000;
@@ -41,6 +42,7 @@ function grow(state: GameState, dt: number): void {
   const done = state.jobs.filter((job) => job.left <= 0);
   state.jobs = state.jobs.filter((job) => job.left > 0);
   for (const job of done) {
+    emit({ k: "hatched", type: job.type });
     if (job.type === "worker") {
       state.workers += 1;
     } else if (job.type === "digger") {
@@ -84,6 +86,7 @@ function watchRaid(state: GameState, dt: number): void {
     state.warning = 0;
   }
   if (left <= 0) {
+    emit({ k: "raid" });
     beginRaid(state);
   }
 }

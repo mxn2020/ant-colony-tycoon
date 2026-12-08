@@ -2,7 +2,10 @@ import type { Enemy } from "../sim/types";
 import type { Walk } from "./walk";
 
 export interface Particle {
-  kind: "dust" | "star";
+  kind: "dust" | "star" | "text" | "confetti";
+  /** A floating word, or a confetti colour. */
+  text?: string;
+  color?: string;
   x: number;
   y: number;
   vx: number;

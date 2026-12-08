@@ -90,7 +90,9 @@ export function bindInput(state: GameState, view: View, onSave: () => void): voi
   });
 
   document.body.addEventListener("click", (event) => {
-    const node = event.target;
+    // A tap on a button's label or cost counts for the button: the data lives on the button itself.
+    const hit = event.target instanceof Element ? event.target.closest("button, [data-hatch], [data-panel], [data-build], [data-queen]") : null;
+    const node = hit ?? event.target;
     if (!(node instanceof HTMLElement)) {
       return;
     }
