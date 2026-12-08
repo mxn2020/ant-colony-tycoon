@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Title | Ant Colony Tycoon |
-| Build | `package/crazygames/ant-colony-tycoon-v4.zip`, made from `npm run build:cg` (`dist-cg`); `index.html` is at the top of the zip |
+| Build | `package/crazygames/ant-colony-tycoon-v4.1.zip`, made from `npm run build:cg` (`dist-cg`); `index.html` is at the top of the zip |
 | Covers | `package/crazygames/cover-1920x1080.png`, `cover-800x1200.png`, `cover-800x800.png` |
 | Preview videos | `package/crazygames/preview-landscape-1920x1080.mp4`, `preview-portrait-1080x1620.mp4`: 17.5 s, no sound, no cursor. They open with the cover and show a busy colony digging and hatching, then a raid |
 | Category | Idle / simulation, single player |

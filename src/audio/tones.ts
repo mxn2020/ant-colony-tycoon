@@ -47,6 +47,7 @@ function plan(): void {
     const n = T.tune[i % 16]; if (n !== null && n !== undefined) mallet(hz(n + ch[0]!, 2), at, music, raid ? 0.06 : 0.09);
     if (raid) { if (i % 4 === 0) kick(at); if (i % 8 === 4) hiss(at, 0.12, 1500, 0.2, music); hiss(at, 0.03, 7000, 0.04, music); }
     else if (i % 4 === 2) hiss(at, 0.04, 6000, 0.05, music);
+    if (!raid && i % 32 === 13) { tone(2600, at, 0.03, "sine", 0.04, music, 3400); tone(2900, at + 0.05, 0.03, "sine", 0.035, music, 2400); } // ant chatter
     at += s16; step = (i + 1) % 64;
   }
 }

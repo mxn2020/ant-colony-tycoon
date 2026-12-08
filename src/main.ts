@@ -18,7 +18,7 @@ if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("Missing view");
 }
 
-await platform.init("4.0.0"); // the save may live in the player's account, so nothing starts before the site is ready
+await platform.init("4.1.0"); // the save may live in the player's account, so nothing starts before the site is ready
 useStore(platform.store());
 // The site pauses on a hidden tab or its own overlay: the colony stops and the audio holds until resume.
 let held = false;
@@ -60,6 +60,7 @@ function frame(now: number): void {
   playEvents(view);
   paintWorld(state, view);
   paintHud(state);
+  document.body.classList.toggle("alarm", !!state.raid && !state.raid.outcome);
   paintPanel(state);
   paintGuide(state, view, performance.now() - lastInput);
   requestAnimationFrame(frame);
