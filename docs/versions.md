@@ -2,6 +2,12 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v7.2 (9 Dec 2026)
+- Phone layout. The title is its own screen with one big Play; the colony and its buttons wait hidden behind it.
+- One row on top: food (with its rate under it), jelly, ants and level, and ☰ at the top right. The trip and aphid chips join on a second row when they matter, and the goal line and hints always sit below.
+- The bottom bar keeps the five things you tap all the time: Worker, Digger, Soldier, Ants and Build. Queen, Trips, the Colony book, Quests and Settings are under ☰ in large rows (a dot shows when your first trip is ready).
+- Every panel has ‹ Back at the top left, its name in the middle and ☰ at the top right.
+
 ## v7.1 (9 Dec 2026)
 - Crash reports now also cover a game that never draws its first frame, or whose drawing stops for 6 seconds while it is on screen, with the stage reached, the device and the browser.
 

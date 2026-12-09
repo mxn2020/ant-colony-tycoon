@@ -19,21 +19,21 @@ export function mountHud(): void {
   if (!top || !bar) return;
   // Each number explains itself when tapped.
   const chip = (id: string, tip: string): string => `<button type="button" id="${id}" class="chip c-${id}" data-tip="${tip}"><i></i><b></b></button>`;
-  top.innerHTML = [chip("food", T.tipFood), chip("rate", T.tipRate), chip("jelly", T.tipJelly), chip("pop", T.tipPop), chip("level", T.tipLevel),
+  // Food carries its rate under it, so four numbers and ☰ fit one row on a phone.
+  top.innerHTML = [`<button type="button" id="food" class="chip c-food" data-tip="${T.tipFood} ${T.tipRate}"><i></i><b></b><small id="rate"></small></button>`,
+    chip("jelly", T.tipJelly), chip("pop", T.tipPop), chip("level", T.tipLevel),
     // The trip out: its clock, then "Unload!" once the ants are home (a tap opens the trips, or unloads).
     `<button type="button" id="tripchip" class="chip c-trip" hidden><i></i><b></b></button>`,
     // The aphids: how full of honeydew, then "Milk!" once they are full (a tap opens the ranch, or milks).
-    `<button type="button" id="ranchchip" class="chip c-ranch" hidden><i></i><b></b></button>`].join("");
+    `<button type="button" id="ranchchip" class="chip c-ranch" hidden><i></i><b></b></button>`,
+    `<button type="button" id="burger" class="burger" data-menu aria-label="${T.menu}">☰</button>`].join("");
   bar.innerHTML = [
     ...BAR_ANTS.map((type) => `<button type="button" class="hatch h-${type}" data-hatch="${type}"><i class="ant-${type}"></i><span>${ANTS[type].name}</span><b id="cost-${type}"></b></button>`),
     `<button type="button" class="more" data-panel="ants"><i></i><span>${T.antsButton}</span></button>`,
     `<button type="button" data-build-here><i class="room-store"></i><span>Build</span></button>`,
-    `<button type="button" data-panel="queen"><i class="ant-queen"></i><span>Queen</span></button>`,
-    `<button type="button" data-panel="trips" class="trips" hidden><i class="ic-trip"></i><span>${T.tripsButton}</span></button>`,
-    `<button type="button" data-panel="book"><i class="ic-book"></i><span>Book</span></button>`,
-    `<button type="button" data-panel="quests"><i class="ic-quests"></i><span>Quests</span></button>`,
-    `<button type="button" data-panel="settings"><i class="ic-settings"></i><span>Menu</span></button>`,
   ].join("");
+  // The top row grows to two lines when the trip or ranch chip shows: the goal line, the hint and the panels keep below it.
+  new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", `${(top as HTMLElement).offsetHeight}px`)).observe(top);
   const raid = document.createElement("div");
   raid.id = "raidhud"; raid.hidden = true;
   raid.innerHTML = `<div class="rh-top"><b class="rh-title"></b><span class="rh-left"></span></div>
@@ -42,11 +42,9 @@ export function mountHud(): void {
   document.body.append(raid);
 }
 
-/** The trips button opens with the first destination; the chip shows the trip out, and turns into Unload when it is home. */
+/** Trips open with the first destination (☰ shows a dot until the first trip); the chip shows the trip out, and turns into Unload when it is home. */
 function paintTrip(state: GameState): void {
-  const open = TRIPS.some((s) => s.level <= state.colonyLevel);
-  document.querySelector(".trips")?.toggleAttribute("hidden", !open);
-  document.querySelector(".trips")?.classList.toggle("new", open && state.trips === 0 && !state.trip);
+  document.querySelector("#burger")?.classList.toggle("new", tripsNew(state));
   const chip = document.querySelector("#tripchip");
   if (!(chip instanceof HTMLElement)) return;
   const trip = state.trip;
@@ -76,7 +74,7 @@ let forecastAt = -1e9, lastForecast = { win: true, soldiersMore: 0 };
 export function paintHud(state: GameState): void {
   const cap = storageCap(state);
   setText("#food b", `${fmt(state.food)}/${fmt(cap)}`);
-  setText("#rate b", `+${foodPerSecond(state).toFixed(1)}/s`);
+  setText("#rate", `+${foodPerSecond(state).toFixed(1)}/s`);
   setText("#jelly b", fmt(state.jelly));
   setText("#pop b", `${population(state)}/${popCap(state)}`);
   setText("#level b", `Lv ${state.colonyLevel}`);
@@ -146,6 +144,35 @@ function paintRaid(state: GameState): void {
   const trap = box.querySelector("[data-trap]") as HTMLElement;
   trap.classList.toggle("dim", raid.traps <= 0 || state.food < config.economy.trapCost);
   setText("[data-trap] em", `${raid.traps} · ${config.economy.trapCost} food`);
+}
+
+const tripsOpen = (state: GameState): boolean => TRIPS.some((s) => s.level <= state.colonyLevel);
+const tripsNew = (state: GameState): boolean => tripsOpen(state) && state.trips === 0 && !state.trip;
+
+/**
+ * The ☰ sheet: every panel that is not on the bar, in large rows. Its buttons carry data-panel like the rest of the HUD, so the one click
+ * handler opens them; the sheet closes on any choice, a tap outside or Escape.
+ */
+export function openMenu(state: GameState): void {
+  document.querySelector(".veil")?.remove();
+  const veil = document.createElement("div");
+  veil.className = "veil";
+  const item = (panel: string, icon: string, label: string, dot = false): string =>
+    `<button type="button" class="item${dot ? " new" : ""}" data-panel="${panel}"><i class="${icon}"></i><span>${label}</span></button>`;
+  veil.innerHTML = `<nav class="sheet" aria-label="${T.menu}">${[
+    item("queen", "ant-queen", T.menuQueen),
+    tripsOpen(state) ? item("trips", "ic-trip", T.tripsButton, tripsNew(state)) : "",
+    item("book", "ic-book", T.menuBook),
+    item("quests", "ic-quests", T.menuQuests),
+    item("settings", "ic-settings", T.menuSettings),
+  ].join("")}</nav>`;
+  const close = (): void => { veil.remove(); removeEventListener("keydown", esc, true); };
+  const esc = (e: KeyboardEvent): void => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } };
+  // A choice still bubbles on to the page's click handler (which opens its panel); the sheet just goes away.
+  veil.addEventListener("click", (e) => { if (e.target === veil || (e.target instanceof Element && e.target.closest("button"))) close(); });
+  addEventListener("keydown", esc, true);
+  document.body.append(veil);
+  (veil.querySelector("button") as HTMLButtonElement | null)?.focus({ preventScroll: true });
 }
 
 function setText(sel: string, text: string): void {

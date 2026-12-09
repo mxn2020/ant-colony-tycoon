@@ -7,6 +7,7 @@ import { collectTrip, startTrip } from "../sim/trips";
 import { buyAphid, milk } from "../sim/ranch";
 import { clearGame } from "../sim/save";
 import { ANT_TYPES, type AntType, type GameState } from "../sim/types";
+import { openMenu } from "./hud";
 
 export function onKey(state: GameState, event: KeyboardEvent, onSave: () => void): void {
   unlock(state);
@@ -49,6 +50,9 @@ export function onClick(state: GameState, node: HTMLElement, onSave: () => void)
   }
   if (node.dataset.buildHere !== undefined) {
     buildHere(state);
+  }
+  if (node.dataset.menu !== undefined) {
+    openMenu(state);
   }
   if (node.dataset.panel) {
     state.panel = node.dataset.panel === state.panel ? "" : node.dataset.panel;

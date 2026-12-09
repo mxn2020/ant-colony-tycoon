@@ -116,5 +116,10 @@
   "ranchMax": "Full herd",
   "ranchMade": "Times milked: {n}",
   "ranchReady": "Milk!",
-  "tipRanch": "Your aphids: tap to milk them when they're full, or to see the ranch."
+  "tipRanch": "Your aphids: tap to milk them when they're full, or to see the ranch.",
+  "menu": "Menu",
+  "menuQueen": "Queen",
+  "menuBook": "Colony book",
+  "menuQuests": "Quests",
+  "menuSettings": "Settings"
 }

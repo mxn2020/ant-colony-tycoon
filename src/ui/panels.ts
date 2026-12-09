@@ -35,8 +35,11 @@ function card(html: string, panel: string): string {
   const title = end < 0 ? "" : html.slice(0, end + 5);
   const rest = end < 0 ? html : html.slice(end + 5);
   // Back sits in the same top-left place on every panel that can be closed.
-  const back = panel !== "raid" && panel !== "welcome" ? `<button type="button" class="back" data-close aria-label="Back">&lsaquo; Back</button>` : "";
-  return `<div class="card p-${panel}"><div class="head">${back}${title}</div><div class="content">${rest.replaceAll(/<h2>/g, `<h2 class="sub">`)}</div></div>`;
+  // and ☰ in the top-right, so every place in the game stays one tap away.
+  const closable = panel !== "raid" && panel !== "welcome";
+  const back = closable ? `<button type="button" class="back" data-close aria-label="Back">&lsaquo;</button>` : "";
+  const menu = closable ? `<button type="button" class="burger" data-menu aria-label="${T.menu}">☰</button>` : "";
+  return `<div class="card p-${panel}"><div class="head${closable ? " bar" : ""}">${back}${title}${menu}</div><div class="content">${rest.replaceAll(/<h2>/g, `<h2 class="sub">`)}</div></div>`;
 }
 
 function body(state: GameState): string {
