@@ -2,7 +2,7 @@ import { applyOffline, ensureQuests, rollStreak } from "./meta";
 import { createGame } from "./map";
 import type { GameState } from "./types";
 import { local, type Store } from "../platform/types";
-import { SAVE_VERSION } from "./types";
+import { ANT_TYPES, SAVE_VERSION, type AntType } from "./types";
 
 const KEY = "ant-colony-tycoon";
 /** Where the save lives: the browser, or the player's account on the site. Set once the site is ready. */
@@ -33,7 +33,16 @@ function read(): GameState | null {
   }
 }
 
-export function migrate(data: Partial<GameState>): GameState | null {
+/** v1 kept three counters (workers, diggers, soldiers); v2 keeps one per ant type, and a raid in progress is dropped. */
+function fromV1(d: Record<string, unknown>): Partial<GameState> {
+  const none = Object.fromEntries(ANT_TYPES.map((t) => [t, 0])) as Record<AntType, number>;
+  const ants = { ...none, worker: Number(d.workers) || 0, digger: Number(d.diggers) || 0, soldier: Number(d.soldiers) || 0 };
+  const { workers: _w, diggers: _d, soldiers: _s, ...rest } = d;
+  return { ...(rest as Partial<GameState>), version: 2, ants, hatched: { ...none, ...(d.hatched as object) }, scoutClock: 0, announced: Number(d.colonyLevel) || 1, raid: null, panel: "" };
+}
+
+export function migrate(raw: Partial<GameState>): GameState | null {
+  const data = raw.version === 1 ? fromV1(raw as Record<string, unknown>) : raw;
   if (data.version !== SAVE_VERSION) {
     return null;
   }

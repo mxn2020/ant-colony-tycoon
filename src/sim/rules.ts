@@ -1,4 +1,4 @@
-import { config, type QueenId, type RoomId } from "./config";
+import { ANTS, config, type QueenId, type RoomId } from "./config";
 import { antTotal, population, roomAt } from "./query";
 import type { AntType, GameState, Room, RoomType } from "./types";
 
@@ -14,8 +14,9 @@ export function popCap(state: GameState): number {
   return eco.popBase + dorms * config.rooms.dorm.pop + queenLevel(state) * eco.popPerQueen + spirit * eco.spiritPop;
 }
 
+/** Room for fighters of every kind: the queen keeps a few guards by her, and each barracks level houses more. */
 export function soldierCap(state: GameState): number {
-  let homes = 0;
+  let homes = config.economy.guardSoldiers;
   for (const room of state.rooms) {
     if (room.type === "barracks") {
       homes += room.level * config.rooms.barracks.housing;
@@ -34,51 +35,51 @@ export function storageCap(state: GameState): number {
   return config.economy.baseStorage + extra;
 }
 
-export function hatchSlots(state: GameState): number {
-  const nurseries = state.rooms.filter((room) => room.type === "nursery").length;
-  const extra = (state.queen.brood ?? 0) >= 4 ? 1 : 0;
-  return nurseries + extra;
+/** Eggs one nursery can hatch at the same time: a few to start, one more per level, and one more with a strong brood boost. */
+export function eggSlots(state: GameState, room: Room): number {
+  return config.economy.eggsPerNursery + room.level + ((state.queen.brood ?? 0) >= 4 ? 1 : 0);
 }
 
+export function hatchSlots(state: GameState): number {
+  return state.rooms.filter((room) => room.type === "nursery").reduce((n, room) => n + eggSlots(state, room), 0);
+}
+
+/** The nursery with the most free egg places, or null when they are all full. */
 export function freeNursery(state: GameState): Room | null {
-  const used = new Set(state.jobs.map((job) => job.roomId));
+  let best: Room | null = null, room_free = 0;
   for (const room of state.rooms) {
-    if (room.type === "nursery" && !used.has(room.id)) {
-      return room;
-    }
+    if (room.type !== "nursery") continue;
+    const free = eggSlots(state, room) - state.jobs.filter((job) => job.roomId === room.id).length;
+    if (free > room_free) { best = room; room_free = free; }
   }
-  return null;
+  return best;
 }
 
 export function hatchCost(state: GameState, type: AntType): number {
-  const spec = config.ants[type];
+  const spec = ANTS[type];
   return spec.hatchBase * spec.hatchGrowth ** state.hatched[type];
 }
 
 export function hatchSeconds(state: GameState, type: AntType, room: Room | null): number {
-  const spec = config.ants[type];
+  const spec = ANTS[type];
   const level = room ? room.level : 1;
   const nurseryCut = (level - 1) * config.economy.hatchCutPerLevel;
   const broodCut = (state.queen.brood ?? 0) * config.economy.broodCut;
-  return spec.hatchSeconds * Math.max(0.4, 1 - nurseryCut) * Math.max(0.4, 1 - broodCut);
+  const nurseCut = Math.min(0.6, state.ants.nurse * (ANTS.nurse.nurse ?? 0));
+  return spec.hatchSeconds * Math.max(0.4, 1 - nurseryCut) * Math.max(0.4, 1 - broodCut) * (1 - nurseCut);
 }
 
 export function foodPerSecond(state: GameState): number {
   const eco = config.economy;
-  let workerFood = 0;
-  if (state.workers > 0) {
-    if (state.trails <= 0) {
-      workerFood = state.workers * config.ants.worker.foodPerSecond * eco.trailExtra;
-    } else {
-      const full = Math.min(state.workers, state.trails * eco.trailSize);
-      const extra = state.workers - full;
-      workerFood = (full + extra * eco.trailExtra) * config.ants.worker.foodPerSecond;
-    }
-  }
+  // Workers on a trail gather at full speed; the rest at a part of it.
+  const workers = state.ants.worker, onTrail = Math.min(workers, state.trails * eco.trailSize);
+  const workerFood = (onTrail + (workers - onTrail) * eco.trailExtra) * (ANTS.worker.food ?? 0);
+  const leafFood = state.ants.leafcutter * (ANTS.leafcutter.food ?? 0);
+  const farmBoost = 1 + state.ants.leafcutter * (ANTS.leafcutter.farmBoost ?? 0);
   let farms = 0;
   for (const room of state.rooms) {
     if (room.type === "farm" && room.damagedUntil <= state.activeMs) {
-      farms += room.level * config.rooms.farm.foodPerSecond;
+      farms += room.level * config.rooms.farm.foodPerSecond * farmBoost;
     }
   }
   const appetite = 1 + (state.queen.appetite ?? 0) * eco.appetiteBonus;
@@ -86,13 +87,13 @@ export function foodPerSecond(state: GameState): number {
   const treasure = 1 + Math.floor(state.treasures.length / eco.treasureStep) * eco.treasureBonus;
   const vault = state.rooms.some((room) => room.type === "vault") ? 1 : 0;
   const vaultBonus = vault > 0 ? treasure : 1;
-  return (workerFood + farms) * appetite * colony * vaultBonus;
+  return (workerFood + leafFood + farms) * appetite * colony * vaultBonus;
 }
 
 export function digPower(state: GameState): number {
   const mandible = 1 + state.mandibles * config.economy.mandibleBonus;
-  const diggers = state.diggers * config.ants.digger.digPower * mandible;
-  const help = state.workers * config.economy.idleWorkerDig * mandible;
+  const diggers = state.ants.digger * (ANTS.digger.dig ?? 0) * mandible;
+  const help = state.ants.worker * config.economy.idleWorkerDig * mandible;
   return diggers + help;
 }
 

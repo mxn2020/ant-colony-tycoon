@@ -1,0 +1,25 @@
+{
+  "loops": {
+    "colony": 40.0,
+    "raid": 14.5455
+  },
+  "sfx": [
+    "build",
+    "call",
+    "dig",
+    "food",
+    "hatch",
+    "hit",
+    "jelly",
+    "level",
+    "lost",
+    "no",
+    "quest",
+    "raid",
+    "tap",
+    "trap",
+    "treasure",
+    "unlock",
+    "won"
+  ]
+}

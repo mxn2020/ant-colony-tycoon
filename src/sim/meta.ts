@@ -3,6 +3,7 @@ import { config } from "./config";
 import { dayGap, dayKey } from "./format";
 import { hashSeed, mulberry32 } from "./rng";
 import { foodPerSecond } from "./rules";
+import { antTotal } from "./query";
 import type { GameState } from "./types";
 
 export function toast(state: GameState, text: string): void {
@@ -30,10 +31,10 @@ export function refreshLevel(state: GameState): void {
 
 /** What each colony level asks for. One list, so the level and the goal shown to the player can never disagree. */
 type Need = { what: string; have: (s: GameState) => number; need: number };
-const ants = (s: GameState) => s.workers + s.diggers + s.soldiers;
+const ants = (s: GameState) => antTotal(s);
 const LEVELS: Need[][] = [
-  [{ what: "dig cells", have: (s) => s.stats.dug, need: 8 }],
-  [{ what: "dig cells", have: (s) => s.stats.dug, need: 16 }, { what: "ants", have: ants, need: 8 }],
+  [{ what: "dig cells", have: (s) => s.stats.dug, need: 14 }],
+  [{ what: "dig cells", have: (s) => s.stats.dug, need: 26 }, { what: "ants", have: ants, need: 12 }],
   [{ what: "raids won", have: (s) => s.stats.raidsWon, need: 1 }, { what: "chambers", have: (s) => s.stats.chambers, need: 3 }],
   [{ what: "dig cells", have: (s) => s.stats.dug, need: 40 }, { what: "raids won", have: (s) => s.stats.raidsWon, need: 2 }],
   [{ what: "raids won", have: (s) => s.stats.raidsWon, need: 4 }, { what: "treasures", have: (s) => s.treasures.length, need: 4 }],
@@ -120,7 +121,7 @@ export function rollStreak(state: GameState, now: number): void {
   state.food += rate * prize.foodMin * 60;
   state.jelly += prize.jelly;
   if (prize.soldier) {
-    state.soldiers += 1;
+    state.ants.soldier += 1;
     state.hatched.soldier += 1;
   }
 }

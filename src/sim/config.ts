@@ -25,4 +25,13 @@ export const config = {
 };
 
 export type QueenId = keyof typeof queen;
+/** One ant type: what it costs and takes to hatch, what it does (only the fields its role uses are set), and how it looks. */
+export interface AntSpec {
+  name: string; level: number; desc: string; color: string; size: number;
+  hatchBase: number; hatchGrowth: number; hatchSeconds: number;
+  health: number; attack: number;
+  food?: number; dig?: number; nurse?: number; farmBoost?: number; jellyEvery?: number;
+  fighter?: boolean; splash?: boolean; flyer?: boolean;
+}
+export const ANTS = ants as Record<import("./types").AntType, AntSpec>;
 export type RoomId = keyof typeof rooms;

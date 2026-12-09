@@ -2,188 +2,184 @@ import { emit } from "./events";
 import { config } from "./config";
 import { bump, toast } from "./meta";
 import { attackBonus, callCooldown } from "./rules";
-import type { Enemy, GameState, Raid } from "./types";
+import { ANT_TYPES, type AntType, type Enemy, type EnemyKind, type GameState, type Raid } from "./types";
 
-export function enemyCount(state: GameState): number {
-  return Math.max(1, Math.round(3 + 1.5 * (state.raidNumber + 1)));
+type Spec = { name: string; health: number; attack: number; flying: boolean; level: number; armor: number; swarm?: number };
+const R = config.raids as Record<EnemyKind, Spec>;
+const KINDS: EnemyKind[] = ["spider", "termite", "beetle", "scorpion", "wasp"];
+type Fighter = { health: number; attack: number; fighter?: boolean; splash?: boolean; flyer?: boolean };
+const A = config.ants as Record<AntType, Fighter>;
+/** The fighters, strongest effects first so the numbers read the same everywhere. */
+export const FIGHTERS = ANT_TYPES.filter((t) => A[t].fighter);
+
+/**
+ * The raiders for the next raid. Its size grows with the raids already won (a lost raid comes back the same size), and its
+ * kinds with the colony level: the newest kind the colony has met leads the raid, older kinds fill it up. Termites come in
+ * swarms. From colony level 6, every 5th raid brings the Centipede.
+ */
+export function nextRaiders(state: GameState): Enemy[] {
+  const won = state.stats.raidsWon;
+  const open = KINDS.filter((k) => R[k].level <= state.colonyLevel);
+  const lead = open[open.length - 1] ?? "spider";
+  const count = won === 0 ? 2 : won === 1 ? 3 : Math.round(3 + won * 1.2);
+  const list: Enemy[] = [];
+  for (let i = 0; i < count; i++) {
+    const kind = i % 2 === 0 ? lead : open[(i >> 1) % open.length] ?? "spider";
+    for (let k = 0; k < (R[kind].swarm ?? 1); k++) list.push(enemy(kind));
+  }
+  if (state.colonyLevel >= 6 && (won + 1) % 5 === 0) list.push(enemy("boss"));
+  return list;
 }
 
-export function wantedSoldiers(state: GameState): number {
-  return Math.max(1, Math.ceil(enemyCount(state) * 0.8));
+function enemy(kind: EnemyKind): Enemy {
+  const s = R[kind];
+  return { kind, name: s.name, hp: s.health, maxHp: s.health, attack: s.attack, flying: s.flying, armor: s.armor, boss: kind === "boss" };
 }
 
-function enemyKind(state: GameState): { name: string; health: number; attack: number; flying: boolean; armor: number } {
-  if (state.colonyLevel >= 5) {
-    return { name: config.raids.wasp.name, health: config.raids.wasp.health, attack: config.raids.wasp.attack, flying: true, armor: 0 };
-  }
-  if (state.colonyLevel >= 3) {
-    return { name: config.raids.beetle.name, health: config.raids.beetle.health, attack: config.raids.beetle.attack, flying: false, armor: config.raids.beetle.armor };
-  }
-  return { name: config.raids.spider.name, health: config.raids.spider.health, attack: config.raids.spider.attack, flying: false, armor: 0 };
+export function guardHealth(state: GameState): number {
+  return FIGHTERS.reduce((sum, t) => sum + state.ants[t] * A[t].health, 0);
+}
+export function fighterCount(state: GameState): number {
+  return FIGHTERS.reduce((sum, t) => sum + state.ants[t], 0);
 }
 
 export function beginRaid(state: GameState): void {
-  const kind = enemyKind(state);
-  const count = enemyCount(state);
-  const enemies: Enemy[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const health = kind.health * (1 + kind.armor);
-    enemies.push({
-      name: kind.name,
-      hp: health,
-      maxHp: health,
-      attack: kind.attack,
-      flying: kind.flying,
-      boss: false,
-    });
-  }
-  const bossRaid = state.colonyLevel >= 6 && (state.raidNumber + 1) % 5 === 0;
-  if (bossRaid) {
-    const boss = config.raids.boss;
-    enemies.push({
-      name: boss.name,
-      hp: boss.health,
-      maxHp: boss.health,
-      attack: boss.attack,
-      flying: false,
-      boss: true,
-    });
-  }
-  const soldiers = state.soldiers;
+  const hp = guardHealth(state);
   const raid: Raid = {
-    enemies,
-    soldierHp: soldiers * config.ants.soldier.health,
-    soldierMax: soldiers * config.ants.soldier.health,
-    traps: config.economy.trapStock,
-    callLeft: 0,
-    callCool: 0,
-    elapsed: 0,
-    outcome: "",
-    jelly: 0,
-    food: 0,
+    enemies: nextRaiders(state), guardHp: hp, guardMax: hp, traps: config.economy.trapStock,
+    callLeft: 0, callCool: 0, elapsed: 0, outcome: "", jelly: 0, food: 0, stolen: 0, tip: "",
   };
   state.raid = raid;
   state.warning = 0;
   state.raidNumber += 1;
 }
 
+/** One step of a fight: every fighter type strikes, the raiders strike back at the defenders' shared stamina. */
+function fight(state: GameState, raid: Raid, dt: number): void {
+  const bonus = attackBonus(state) * (raid.callLeft > 0 ? 2 : 1);
+  for (const type of FIGHTERS) {
+    const n = state.ants[type], spec = A[type];
+    if (n <= 0) continue;
+    // How much of a hit lands: armor softens every hit but a bullet ant's, and ground fighters only half hit flyers.
+    const lands = (e: Enemy) => (type === "bullet" ? 1 : 1 - e.armor) * (e.flying && !spec.flyer ? 0.5 : 1);
+    let dmg = n * spec.attack * bonus * dt;
+    if (spec.splash) { for (const e of raid.enemies) if (e.hp > 0) e.hp -= dmg * lands(e); continue; }
+    // One target at a time; what is left after a kill carries over to the next raider.
+    for (const e of raid.enemies) {
+      if (e.hp <= 0) continue;
+      const k = lands(e), kill = e.hp / k;
+      if (dmg < kill) { e.hp -= dmg * k; break; }
+      e.hp = 0; dmg -= kill;
+    }
+  }
+  for (const e of raid.enemies) if (e.hp < 0) e.hp = 0;
+  const armor = Math.max(0.2, 1 - (state.queen.armor ?? 0) * config.economy.armorCut);
+  const hit = raid.enemies.reduce((sum, e) => sum + (e.hp > 0 ? e.attack : 0), 0);
+  raid.guardHp -= hit * dt * armor;
+}
+
 export function stepRaid(state: GameState, dt: number): void {
   const raid = state.raid;
-  if (!raid || raid.outcome) {
-    return;
-  }
+  if (!raid || raid.outcome) return;
   raid.elapsed += dt;
-  if (raid.callLeft > 0) {
-    raid.callLeft -= dt;
-  }
-  if (raid.callCool > 0) {
-    raid.callCool -= dt;
-  }
-  const living = raid.enemies.filter((enemy) => enemy.hp > 0);
-  const call = raid.callLeft > 0 ? 2 : 1;
-  let dps = state.soldiers * config.ants.soldier.attack * attackBonus(state) * call;
-  if (state.soldiers <= 0) {
-    dps = 0;
-    raid.soldierHp = 0;
-  }
-  let left = dps * dt;
-  for (const enemy of living) {
-    const hit = Math.min(enemy.hp, left);
-    enemy.hp -= hit;
-    left -= hit;
-    if (left <= 0) {
-      break;
+  if (raid.callLeft > 0) raid.callLeft -= dt;
+  if (raid.callCool > 0) raid.callCool -= dt;
+  fight(state, raid, dt);
+  if (raid.enemies.every((e) => e.hp <= 0)) finishRaid(state, true);
+  else if (raid.guardHp <= 0 || raid.elapsed > config.economy.raidSeconds) finishRaid(state, false);
+}
+
+/**
+ * How the next raid would go with the colony as it is now, without the queen's call or traps: whether it is won, and how many
+ * more soldiers would make it a win. Shown in the warning, so a raid never comes as a surprise.
+ */
+export function forecast(state: GameState): { win: boolean; soldiersMore: number } {
+  const trial = (extra: number): boolean => {
+    const ants = { ...state.ants, soldier: state.ants.soldier + extra };
+    const s = { ...state, ants } as GameState;
+    const hp = guardHealth(s);
+    const raid: Raid = { enemies: nextRaiders(state), guardHp: hp, guardMax: hp, traps: 0, callLeft: 0, callCool: 0, elapsed: 0, outcome: "", jelly: 0, food: 0, stolen: 0, tip: "" };
+    for (let t = 0; t < config.economy.raidSeconds; t += 0.25) {
+      fight(s, raid, 0.25);
+      if (raid.enemies.every((e) => e.hp <= 0)) return true;
+      if (raid.guardHp <= 0) return false;
     }
-  }
-  let enemyDps = 0;
-  for (const enemy of raid.enemies) {
-    if (enemy.hp > 0) {
-      enemyDps += enemy.attack;
-    }
-  }
-  const armor = Math.max(0.2, 1 - (state.queen.armor ?? 0) * config.economy.armorCut);
-  raid.soldierHp -= enemyDps * dt * armor;
-  if (raid.enemies.every((enemy) => enemy.hp <= 0)) {
-    finishRaid(state, true);
-    return;
-  }
-  if (raid.soldierHp <= 0 || raid.elapsed > 40) {
-    finishRaid(state, raid.enemies.every((enemy) => enemy.hp <= 0));
-  }
+    return false;
+  };
+  if (trial(0)) return { win: true, soldiersMore: 0 };
+  for (let n = 1; n <= 40; n++) if (trial(n)) return { win: false, soldiersMore: n };
+  return { win: false, soldiersMore: 40 };
 }
 
 export function useCall(state: GameState): string {
   const raid = state.raid;
-  if (!raid || raid.outcome) {
-    return "";
-  }
-  if (raid.callCool > 0) {
-    return "Call is cooling down";
-  }
+  if (!raid || raid.outcome) return "";
+  if (raid.callCool > 0) return "The queen's call is cooling down";
   raid.callLeft = config.economy.callSeconds;
   raid.callCool = callCooldown(state);
   bump(state, "call", 1);
+  emit({ k: "call" });
   return "";
 }
 
 export function placeTrap(state: GameState): string {
   const raid = state.raid;
-  if (!raid || raid.outcome) {
-    return "";
-  }
-  if (raid.traps <= 0) {
-    return "No traps left";
-  }
-  if (state.food < config.economy.trapCost) {
-    return config.texts.poor;
-  }
+  if (!raid || raid.outcome) return "";
+  if (raid.traps <= 0) return "No traps left";
+  if (state.food < config.economy.trapCost) return config.texts.poor;
+  const target = raid.enemies.find((e) => e.hp > 0 && !e.flying);
+  if (!target) return "Traps can't catch flyers";
   state.food -= config.economy.trapCost;
   raid.traps -= 1;
-  const target = raid.enemies.find((enemy) => enemy.hp > 0 && !enemy.flying);
-  if (target) {
-    target.hp -= config.economy.trapDamage;
-  }
+  target.hp = Math.max(0, target.hp - config.economy.trapDamage);
+  emit({ k: "trap" });
   return "";
+}
+
+/** The tip on a lost raid: the single change that would have helped most. */
+function tipFor(state: GameState, raid: Raid): string {
+  const T = config.texts.tips;
+  const f = forecast(state);
+  if (fighterCount(state) === 0) return T.noSoldiers;
+  if (raid.enemies.some((e) => e.hp > 0 && e.flying) && state.ants.scout === 0) return T.flyers;
+  if (raid.enemies.filter((e) => e.kind === "termite").length > 3 && state.ants.fire === 0 && state.colonyLevel >= 4) return T.swarm;
+  if (f.soldiersMore > 0) return T.more.replace("{n}", String(f.soldiersMore));
+  return T.call;
 }
 
 function finishRaid(state: GameState, win: boolean): void {
   const raid = state.raid;
-  if (!raid || raid.outcome) {
-    return;
-  }
+  if (!raid || raid.outcome) return;
+  const now = state.activeMs / 1000;
   if (win) {
     raid.outcome = "win";
-    raid.food = 20 + state.raidNumber * 10;
-    raid.jelly = raid.enemies.some((enemy) => enemy.boss) ? 25 : Math.min(10, 3 + state.raidNumber);
+    raid.food = 20 + state.stats.raidsWon * 15;
+    raid.jelly = raid.enemies.some((e) => e.boss) ? 25 : Math.min(10, 3 + state.stats.raidsWon);
     state.food += raid.food;
     state.jelly += raid.jelly;
     state.stats.raidsWon += 1;
-    if (raid.enemies.some((enemy) => enemy.boss)) {
-      state.stats.bosses += 1;
-    }
+    if (raid.enemies.some((e) => e.boss)) state.stats.bosses += 1;
     bump(state, "raid", 1);
     toast(state, config.texts.win);
     emit({ k: "won" });
+    state.nextRaidAt = now + config.economy.raidEverySeconds;
   } else {
     raid.outcome = "lose";
-    state.food *= 1 - config.economy.lossFood;
+    raid.stolen = state.food * config.economy.lossFood;
+    state.food -= raid.stolen;
     const room = state.rooms[0];
-    if (room) {
-      room.damagedUntil = state.activeMs + config.economy.damageSeconds * 1000;
-    }
+    if (room) room.damagedUntil = state.activeMs + config.economy.damageSeconds * 1000;
+    raid.tip = tipFor(state, raid);
     toast(state, config.texts.lose);
     emit({ k: "lost" });
+    // The same raid comes back sooner, the same size, so a loss is a lesson rather than a spiral.
+    state.nextRaidAt = now + config.economy.retrySeconds;
   }
   state.panel = "raid";
-  state.nextRaidAt = state.activeMs / 1000 + config.economy.raidEverySeconds;
 }
 
 export function closeRaid(state: GameState): void {
-  if (!state.raid || !state.raid.outcome) {
-    return;
-  }
+  if (!state.raid || !state.raid.outcome) return;
   state.raid = null;
-  if (state.panel === "raid") {
-    state.panel = "";
-  }
+  if (state.panel === "raid") state.panel = "";
 }

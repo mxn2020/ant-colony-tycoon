@@ -1,85 +1,123 @@
 import type { ColonyEvent } from "../sim/events";
 import type { GameState } from "../sim/types";
+import loops from "./files/loops.json";
 
 /**
- * All sound, made by code: a cozy marimba tune for the colony that turns into a tense march while a raid is on,
- * and a sound for everything the colony does. Notes are scheduled a little ahead, so the beat stays steady.
+ * The game's sound: two music loops (the colony at work, and a march while a raid is on) and a sample for everything the
+ * colony does, all rendered by tools/audio/render.py. The loops cross-fade when a raid starts and ends. Nothing loads before
+ * the first tap (browsers need one), and a sound that hasn't loaded yet is simply skipped.
  */
-let ctx: AudioContext | null = null, music: GainNode, sfx: GainNode, noise: AudioBuffer, step = 0, at = 0, raid = false;
-let vol = { music: 0.5, sfx: 0.8, mute: false };
-const CALM = { bpm: 96, root: 196, chords: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]], tune: [7, null, 9, 7, 4, null, 2, 4, 7, null, 12, null, 9, 7, null, null] };
-const WAR = { bpm: 132, root: 146.8, chords: [[0, 3, 7], [0, 3, 7], [-4, 0, 3], [-2, 2, 5]], tune: [0, null, 3, null, 7, null, 6, null, 3, null, 0, null, -2, null, null, null] };
+const FILES = import.meta.glob("./files/*.mp3", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const url = (name: string) => FILES[`./files/${name}.mp3`];
+
+type Sfx = "dig" | "food" | "hatch" | "build" | "treasure" | "level" | "quest" | "raid" | "won" | "lost" | "no" | "tap" | "trap" | "call" | "unlock" | "jelly" | "hit";
+let ctx: AudioContext | null = null, musicBus: GainNode, sfxBus: GainNode;
+const buffers = new Map<string, AudioBuffer>();
+const tracks = {} as Record<"colony" | "raid", { gain: GainNode; source: AudioBufferSourceNode | null }>;
+let vol = { music: 0.5, sfx: 0.8, mute: false }, war = false;
+/** Hits during a fight come often: at most one every this many seconds. */
+let lastHit = 0;
 
 export function unlock(state: GameState): void {
   vol = { music: state.music, sfx: state.sfx, mute: state.mute };
   if (state.mute) return;
   if (!ctx) {
     ctx = new AudioContext();
-    music = ctx.createGain(); music.connect(ctx.destination); sfx = ctx.createGain(); sfx.connect(ctx.destination);
-    noise = ctx.createBuffer(1, ctx.sampleRate * 0.4, ctx.sampleRate);
-    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    window.setInterval(plan, 50);
+    musicBus = ctx.createGain(); musicBus.connect(ctx.destination);
+    sfxBus = ctx.createGain(); sfxBus.connect(ctx.destination);
+    for (const name of ["colony", "raid"] as const) { const gain = ctx.createGain(); gain.gain.value = name === "colony" ? 1 : 0; gain.connect(musicBus); tracks[name] = { gain, source: null }; }
+    void loadAll();
   }
   if (ctx.state === "suspended") void ctx.resume();
   mix();
 }
-export function suspend(): void { if (ctx && ctx.state === "running") void ctx.suspend(); }
-/** Follows the settings and the raid every frame. */
-export function pumpMusic(state: GameState): void {
-  vol = { music: state.music, sfx: state.sfx, mute: state.mute };
-  const war = !!state.raid && !state.raid.outcome;
-  if (war !== raid) { raid = war; step = 0; }
-  mix();
-}
-function mix(): void {
-  if (!ctx) return;
-  music.gain.value = vol.mute ? 0 : vol.music * 2.2; sfx.gain.value = vol.mute ? 0 : vol.sfx * 2;
-}
 
-function plan(): void {
-  const c = ctx!; if (c.state !== "running") { at = c.currentTime + 0.1; return; }
-  const T = raid ? WAR : CALM, s16 = 60 / T.bpm / 4;
-  if (at < c.currentTime) at = c.currentTime + 0.03;
-  while (at < c.currentTime + 0.25) {
-    const i = step, bar = Math.floor(i / 16) % 4, ch = T.chords[bar]!, hz = (n: number, o = 1) => T.root * o * 2 ** (n / 12);
-    if (i % 8 === 0) tone(hz(ch[0]!, 0.5), at, s16 * 6, "triangle", 0.22, music);
-    if (i % 4 === 2) for (const n of ch) tone(hz(n, 2), at, s16 * 1.2, "sine", 0.035, music);
-    const n = T.tune[i % 16]; if (n !== null && n !== undefined) mallet(hz(n + ch[0]!, 2), at, music, raid ? 0.06 : 0.09);
-    if (raid) { if (i % 4 === 0) kick(at); if (i % 8 === 4) hiss(at, 0.12, 1500, 0.2, music); hiss(at, 0.03, 7000, 0.04, music); }
-    else if (i % 4 === 2) hiss(at, 0.04, 6000, 0.05, music);
-    if (!raid && i % 32 === 13) { tone(2600, at, 0.03, "sine", 0.04, music, 3400); tone(2900, at + 0.05, 0.03, "sine", 0.035, music, 2400); } // ant chatter
-    at += s16; step = (i + 1) % 64;
+async function loadAll(): Promise<void> {
+  const c = ctx!;
+  // The music first, so it starts as soon as possible; the effects after.
+  const names = ["colony", "raid", ...loops.sfx.map((s) => `sfx-${s}`)];
+  for (const name of names) {
+    const src = url(name);
+    if (!src) continue;
+    try {
+      const data = await (await fetch(src)).arrayBuffer();
+      buffers.set(name, await c.decodeAudioData(data));
+      if (name === "colony" || name === "raid") startLoop(name);
+    } catch { /* a missing or undecodable file just stays silent */ }
   }
 }
-function tone(f: number, t: number, d: number, type: OscillatorType, g: number, out: AudioNode, to = 0): void {
-  const c = ctx!, o = c.createOscillator(), e = c.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-  e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.008); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(e).connect(out); o.start(t); o.stop(t + d + 0.02);
-}
-/** A wooden mallet: a quick bright attack over a soft body. */
-function mallet(f: number, t: number, out: AudioNode, g: number): void { tone(f, t, 0.35, "sine", g, out); tone(f * 4, t, 0.05, "triangle", g * 0.4, out); }
-function kick(t: number): void { tone(130, t, 0.18, "sine", 0.4, music, 45); }
-function hiss(t: number, d: number, f: number, g: number, out: AudioNode): void {
-  const c = ctx!, s = c.createBufferSource(), fl = c.createBiquadFilter(), e = c.createGain();
-  s.buffer = noise; fl.type = "bandpass"; fl.frequency.value = f; e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  s.connect(fl).connect(e).connect(out); s.start(t, Math.random() * 0.2); s.stop(t + d + 0.02);
+
+function startLoop(name: "colony" | "raid"): void {
+  const c = ctx!, buffer = buffers.get(name), track = tracks[name];
+  if (!buffer || track.source) return;
+  const s = c.createBufferSource();
+  s.buffer = buffer; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(buffer.duration, loops.loops[name]);
+  s.connect(track.gain); s.start();
+  track.source = s;
 }
 
-/** A sound for what the colony just did. */
-export function react(e: ColonyEvent): void {
-  if (!ctx || vol.mute || vol.sfx <= 0 || ctx.state !== "running") return;
-  const t = ctx.currentTime, arp = (fs: number[], gap: number, g: number) => fs.forEach((f, i) => mallet(f, t + i * gap, sfx, g));
-  if (e.k === "dug") { hiss(t, 0.09, 900, 0.4, sfx); tone(140, t, 0.08, "triangle", 0.15, sfx, 90); if (e.food) arp([988, 1319], 0.06, 0.1); }
-  else if (e.k === "hatched") tone(500, t, 0.14, "sine", 0.18, sfx, 900);
-  else if (e.k === "built") { for (let i = 0; i < 3; i++) hiss(t + i * 0.08, 0.06, 600, 0.3, sfx); arp([523, 659, 784], 0.08, 0.12); }
-  else if (e.k === "treasure") arp([784, 988, 1175, 1568], 0.07, 0.14);
-  else if (e.k === "level") arp([523, 659, 784, 1047, 1319], 0.09, 0.15);
-  else if (e.k === "quest") arp([659, 880, 1175], 0.08, 0.13);
-  else if (e.k === "raid") { tone(220, t, 0.5, "sawtooth", 0.08, sfx, 160); tone(220, t + 0.5, 0.5, "sawtooth", 0.08, sfx, 160); }
-  else if (e.k === "won") arp([392, 523, 659, 784, 1047], 0.1, 0.15);
-  else if (e.k === "lost") arp([392, 330, 262], 0.18, 0.12);
-  else if (e.k === "no") tone(160, t, 0.12, "square", 0.05, sfx, 120);
+export function suspend(): void { if (ctx && ctx.state === "running") void ctx.suspend(); }
+
+/** Follows the settings and the raid every frame: the march fades in while a raid is on. */
+export function pumpMusic(state: GameState): void {
+  vol = { music: state.music, sfx: state.sfx, mute: state.mute };
+  const now = !!state.raid && !state.raid.outcome;
+  if (ctx && now !== war) {
+    war = now;
+    const t = ctx.currentTime;
+    for (const [name, on] of [["raid", war], ["colony", !war]] as const) {
+      const g = tracks[name].gain.gain;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? 1 : 0, t + 0.8);
+    }
+  }
+  mix();
 }
-/** The small click of a tap that did something. */
-export function blip(_state: GameState, freq: number): void { if (ctx && !vol.mute && ctx.state === "running") tone(freq * 2, ctx.currentTime, 0.05, "triangle", 0.08 * vol.sfx, sfx); }
+
+function mix(): void {
+  if (!ctx) return;
+  musicBus.gain.value = vol.mute ? 0 : vol.music * 0.9;
+  sfxBus.gain.value = vol.mute ? 0 : vol.sfx;
+}
+
+/** Hears every effect played, before the mute and volume checks: used to score the preview videos. */
+export const audioTap: { listen: ((name: Sfx, gain: number, rate: number) => void) | null } = { listen: null };
+
+function play(name: Sfx, gain = 1, rate = 1): void {
+  audioTap.listen?.(name, gain, rate);
+  if (!ctx || vol.mute || vol.sfx <= 0 || ctx.state !== "running") return;
+  const buffer = buffers.get(`sfx-${name}`);
+  if (!buffer) return;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = gain;
+  s.connect(g).connect(sfxBus); s.start();
+}
+
+/** The sound for what the colony just did. */
+export function react(e: ColonyEvent): void {
+  switch (e.k) {
+    case "dug": play(e.food ? "food" : "dig", 0.8, 0.9 + Math.random() * 0.2); break;
+    case "hatched": play("hatch", 0.7, 0.95 + Math.random() * 0.1); break;
+    case "built": play("build"); break;
+    case "treasure": play("treasure"); break;
+    case "level": play("level"); break;
+    case "quest": play("quest"); break;
+    case "raid": play("raid"); break;
+    case "won": play("won"); break;
+    case "lost": play("lost"); break;
+    case "no": play("no", 0.7); break;
+    case "trap": play("trap"); break;
+    case "call": play("call"); break;
+    case "unlock": play("unlock"); break;
+    case "jelly": play("jelly"); break;
+  }
+}
+
+/** A blow landing in a fight, now and then while the raiders and the fighters meet. */
+export function fightHit(): void {
+  if (!ctx || ctx.currentTime - lastHit < 0.22) return;
+  lastHit = ctx.currentTime;
+  play("hit", 0.5, 0.8 + Math.random() * 0.5);
+}
+
+/** The small click of a tap that did something; `freq` pitches it so different buttons sound a little different. */
+export function blip(_state: GameState, freq: number): void { play("tap", 0.8, freq / 260); }

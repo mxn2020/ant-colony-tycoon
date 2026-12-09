@@ -1,7 +1,9 @@
 import { react as sound } from "../audio/tones";
 import { events } from "../sim/events";
 import { fmt } from "../sim/format";
+import { ANTS } from "../sim/config";
 import { burst, confetti, floatText } from "./fx";
+import { raidFx } from "./raidView";
 import { QUEEN_ROW, TUNNEL } from "./layout";
 import type { View } from "./types";
 
@@ -12,7 +14,12 @@ export function playEvents(view: View): void {
     if (e.k === "dug" && e.food > 0) floatText(view, e.col + 0.5, e.row + 0.3, `+${fmt(e.food)}`);
     else if (e.k === "treasure") { burst(view, e.col + 0.5, e.row + 0.5, 14); confetti(view, e.col + 0.5, e.row + 0.5, 24); }
     else if (e.k === "built") { burst(view, e.col + 0.5, e.row + 0.5, 10); floatText(view, e.col + 0.5, e.row + 0.2, e.up ? "Level up!" : "Built!", "#7ED957"); }
-    else if (e.k === "hatched") floatText(view, TUNNEL + 0.5, QUEEN_ROW + 0.2, e.type === "worker" ? "+1 worker" : e.type === "digger" ? "+1 digger" : "+1 soldier", "#FFFFFF");
+    else if (e.k === "hatched") floatText(view, TUNNEL + 0.5, QUEEN_ROW + 0.2, `+1 ${ANTS[e.type].name}`, "#FFFFFF");
+    else if (e.k === "unlock") { banner(`New ant: ${ANTS[e.type].name}!`, "good"); confetti(view, TUNNEL + 0.5, QUEEN_ROW, 30); }
+    else if (e.k === "jelly") floatText(view, TUNNEL + 0.5, 1, `+${e.n} jelly`, "#FF8FD0");
+    else if (e.k === "trap") raidFx.trapAt = view.time;
+    else if (e.k === "call") raidFx.callAt = view.time;
+    else if (e.k === "lost") banner("Raid lost!", "bad");
     else if (e.k === "level") { banner(`Colony level ${e.level}!`, "good"); confetti(view, TUNNEL + 0.5, QUEEN_ROW, 40); }
     else if (e.k === "raid") banner("Raid!", "bad");
     else if (e.k === "won") banner("Raid driven off!", "good");

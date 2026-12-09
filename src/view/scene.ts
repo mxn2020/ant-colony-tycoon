@@ -1,9 +1,11 @@
 import { config } from "../sim/config";
 import type { GameState } from "../sim/types";
+import { freeSideCell } from "../sim/query";
 import { drawRaid } from "./raidView";
 import { drawQueen, drawRooms } from "./rooms";
 import { drawCrowd } from "./crowd";
 import { drawFx, dust } from "./fx";
+import { drawFrontier } from "./frontier";
 import { COLS, maxScroll, ROWS, SKY } from "./layout";
 import { drawSky2 } from "./sky";
 import { renderStatic, staticSig } from "./static";
@@ -57,6 +59,7 @@ export function paintWorld(state: GameState, view: View): void {
   c.drawImage(view.world, 0, sy, view.canvas.width, view.canvas.height, 0, 0, view.canvas.width, view.canvas.height);
   c.setTransform(s, 0, 0, s, 0, (SKY - view.scroll) * s);
   drawSky2(c, view.time);
+  drawFrontier(c, state, view.time);
   drawRooms(c, state, view);
   drawCrowd(c, state, view);
   drawQueen(c, view);
@@ -77,18 +80,20 @@ function trackDug(state: GameState, view: View): void {
   view.prevDug = state.cells.map((cell) => cell.dug);
 }
 
+/** The tutorial's glowing frame: on the first cell to dig, then on the new side tunnel to build in. */
 function focus(c: Ctx, state: GameState, t: number): void {
-  if (state.tutorial !== 0) {
+  const cell = state.tutorial === 0 ? { col: 7, row: 1 } : state.tutorial === 2 ? freeSideCell(state) : null;
+  if (!cell) {
     return;
   }
   const a = 0.6 + Math.sin(t * 5) * 0.4;
   c.beginPath();
-  rr(c, 7.04, 1.04, 0.92, 0.92, 0.2);
+  rr(c, cell.col + 0.04, cell.row + 0.04, 0.92, 0.92, 0.2);
   c.lineWidth = 0.14;
   c.strokeStyle = INK;
   c.stroke();
   c.lineWidth = 0.08;
   c.strokeStyle = `rgba(255,200,87,${a})`;
   c.stroke();
-  blob(c, 7.5, 1.5 + Math.sin(t * 5) * 0.05, 0.1, 0.1, config.palette.amber, 0.04);
+  blob(c, cell.col + 0.5, cell.row + 0.5 + Math.sin(t * 5) * 0.05, 0.1, 0.1, config.palette.amber, 0.04);
 }

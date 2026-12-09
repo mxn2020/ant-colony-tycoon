@@ -1,83 +1,117 @@
-import { config } from "../sim/config";
+import { ANTS, config } from "../sim/config";
 import { fmt } from "../sim/format";
-import { population } from "../sim/query";
+import { freeSideCell, population } from "../sim/query";
 import { foodPerSecond, hatchCost, popCap, storageCap } from "../sim/rules";
-import { wantedSoldiers } from "../sim/raid";
+import { hatchBlock } from "../sim/actions";
+import { fighterCount, forecast } from "../sim/raid";
 import { nextGoal } from "../sim/meta";
-import type { GameState } from "../sim/types";
+import { ANT_TYPES, type AntType, type GameState } from "../sim/types";
+
+const T = config.texts;
+/** The three ants on the bar; every other type hatches from the Ants panel. */
+const BAR_ANTS: AntType[] = ["worker", "digger", "soldier"];
 
 export function mountHud(): void {
   const top = document.querySelector("#top");
   const bar = document.querySelector("#bar");
-  if (!top || !bar) {
-    return;
-  }
-  const chip = (id: string, cls: string): string => `<span id="${id}" class="chip ${cls}"><i></i><b></b></span>`;
-  top.innerHTML = [chip("food", "c-food"), chip("rate", "c-rate"), chip("jelly", "c-jelly"), chip("pop", "c-pop"), chip("level", "c-level")].join("");
+  if (!top || !bar) return;
+  // Each number explains itself when tapped.
+  const chip = (id: string, tip: string): string => `<button type="button" id="${id}" class="chip c-${id}" data-tip="${tip}"><i></i><b></b></button>`;
+  top.innerHTML = [chip("food", T.tipFood), chip("rate", T.tipRate), chip("jelly", T.tipJelly), chip("pop", T.tipPop), chip("level", T.tipLevel)].join("");
   bar.innerHTML = [
-    hatchButton("worker", "Worker"),
-    hatchButton("digger", "Digger"),
-    hatchButton("soldier", "Soldier"),
-    `<button type="button" data-panel="build">Build</button>`,
-    `<button type="button" data-panel="queen">Queen</button>`,
-    `<button type="button" data-panel="book">Book</button>`,
-    `<button type="button" data-panel="quests">Quests</button>`,
-    `<button type="button" data-panel="settings">Settings</button>`,
-    `<button type="button" data-mute>Mute</button>`,
+    ...BAR_ANTS.map((type) => `<button type="button" class="hatch h-${type}" data-hatch="${type}"><i class="ant-${type}"></i><span>${ANTS[type].name}</span><b id="cost-${type}"></b></button>`),
+    `<button type="button" class="more" data-panel="ants"><i></i><span>${T.antsButton}</span></button>`,
+    `<button type="button" data-build-here><i class="room-store"></i><span>Build</span></button>`,
+    `<button type="button" data-panel="queen"><i class="ant-queen"></i><span>Queen</span></button>`,
+    `<button type="button" data-panel="book"><i class="ic-book"></i><span>Book</span></button>`,
+    `<button type="button" data-panel="quests"><i class="ic-quests"></i><span>Quests</span></button>`,
+    `<button type="button" data-panel="settings"><i class="ic-settings"></i><span>Menu</span></button>`,
   ].join("");
+  const raid = document.createElement("div");
+  raid.id = "raidhud"; raid.hidden = true;
+  raid.innerHTML = `<div class="rh-top"><b class="rh-title"></b><span class="rh-left"></span></div>
+    <div class="rh-bars"><div class="rh-bar foe"><i></i><span>${T.raidFoes}</span></div><div class="rh-bar ours"><i></i><span>${T.raidOurs}</span></div></div>
+    <div class="rh-acts"><button type="button" data-call><i class="ic-call"></i><span>${T.call}</span><em></em></button><button type="button" data-trap><i class="ic-trap"></i><span>${T.trap}</span><em></em></button></div>`;
+  document.body.append(raid);
 }
 
-function hatchButton(type: string, label: string): string {
-  return `<button type="button" class="hatch" data-hatch="${type}"><span>${label}</span><b id="cost-${type}"></b></button>`;
-}
+/** The forecast is a small simulation: worked out once a second, not every frame. */
+let forecastAt = -1e9, lastForecast = { win: true, soldiersMore: 0 };
 
 export function paintHud(state: GameState): void {
   const cap = storageCap(state);
   setText("#food b", `${fmt(state.food)}/${fmt(cap)}`);
-  setText("#rate b", `${foodPerSecond(state).toFixed(1)}/s`);
+  setText("#rate b", `+${foodPerSecond(state).toFixed(1)}/s`);
   setText("#jelly b", fmt(state.jelly));
   setText("#pop b", `${population(state)}/${popCap(state)}`);
   setText("#level b", `Lv ${state.colonyLevel}`);
-  const full = population(state) >= popCap(state);
-  for (const type of ["worker", "digger", "soldier"] as const) {
-    const cost = hatchCost(state, type);
-    setText(`#cost-${type}`, fmt(cost));
-    document.querySelector(`[data-hatch="${type}"]`)?.classList.toggle("dim", state.food < cost || full);
+  for (const type of BAR_ANTS) {
+    setText(`#cost-${type}`, fmt(hatchCost(state, type)));
+    const btn = document.querySelector(`[data-hatch="${type}"]`);
+    btn?.classList.toggle("dim", hatchBlock(state, type) !== "");
   }
-  // Store-full warning only when food is really being wasted, and not in the first minute (the start is full by design).
+  // A dot on the Ants button while a type the colony has opened was never hatched.
+  document.querySelector(".more")?.classList.toggle("new", ANT_TYPES.some((t) => !BAR_ANTS.includes(t) && ANTS[t].level <= state.colonyLevel && state.hatched[t] === 0));
   document.querySelector("#food")?.classList.toggle("flash", state.waste && state.activeMs > 60000);
-  setText("#goal", nextGoal(state));
-  const hint = document.querySelector("#hint");
-  if (hint) {
-    hint.textContent = hintText(state);
-  }
+  setText("#goal", goalLine(state));
+  setText("#hint", hintText(state));
+  document.querySelector("#hint")?.toggleAttribute("hidden", hintText(state) === "");
   const toast = document.querySelector("#toast");
   if (toast instanceof HTMLElement) {
     const show = state.toast !== "" && state.nowMs < state.toastUntil;
     toast.hidden = !show;
     toast.textContent = show ? state.toast : "";
   }
+  paintRaid(state);
+}
+
+/** The next colony level's goal, and a look at what it opens: "Level 3: ... · opens the Leafcutter". */
+function goalLine(state: GameState): string {
+  const goal = nextGoal(state);
+  if (!goal) return "";
+  const next = ANT_TYPES.find((t) => ANTS[t].level === state.colonyLevel + 1);
+  return next ? `${goal} · ${T.opens} ${ANTS[next].name}` : goal;
 }
 
 function hintText(state: GameState): string {
   if (state.warning > 0) {
-    return `${config.texts.raidSoon}. ${config.texts.wanted}: ${wantedSoldiers(state)}`;
+    if (state.activeMs - forecastAt > 1000) { forecastAt = state.activeMs; lastForecast = forecast(state); }
+    const when = `${T.raidSoon} ${Math.ceil(state.warning)}s.`;
+    if (lastForecast.win) return `${when} ${T.forecastWin}`;
+    return `${when} ${T.forecastLose.replace("{n}", String(lastForecast.soldiersMore))}`;
   }
-  if (state.tutorial === 0) {
-    return config.texts.hintDig;
-  }
-  if (state.tutorial === 1) {
-    return config.texts.hintHatch;
-  }
-  if (state.tutorial === 2) {
-    return config.texts.hintStore;
-  }
-  return "";
+  if (state.raid) return "";
+  const steps = [T.hintDig, T.hintHatch, freeSideCell(state) ? T.hintBuild : T.hintWaitDig, T.hintSoldier];
+  return steps[state.tutorial] ?? "";
+}
+
+/** The raid bar: who is fighting, both sides' strength, and the queen's call and traps while the fight is on. */
+function paintRaid(state: GameState): void {
+  const box = document.querySelector("#raidhud");
+  if (!(box instanceof HTMLElement)) return;
+  const raid = state.raid;
+  box.hidden = !raid || !!raid.outcome;
+  if (!raid || raid.outcome) return;
+  const living = raid.enemies.filter((e) => e.hp > 0);
+  const names = new Map<string, number>();
+  for (const e of living) names.set(e.name, (names.get(e.name) ?? 0) + 1);
+  setText(".rh-title", `${T.raidTitle} ${[...names].map(([n, k]) => `${n} ×${k}`).join(", ")}`);
+  setText(".rh-left", `${Math.max(0, Math.ceil(config.economy.raidSeconds - raid.elapsed))}s`);
+  const foe = raid.enemies.reduce((n, e) => n + e.hp, 0) / Math.max(1, raid.enemies.reduce((n, e) => n + e.maxHp, 0));
+  const ours = raid.guardMax > 0 ? raid.guardHp / raid.guardMax : 0;
+  (box.querySelector(".foe i") as HTMLElement).style.width = `${foe * 100}%`;
+  (box.querySelector(".ours i") as HTMLElement).style.width = `${Math.max(0, ours) * 100}%`;
+  setText(".ours span", fighterCount(state) ? T.raidOurs : T.raidNone);
+  const call = box.querySelector("[data-call]") as HTMLElement;
+  call.classList.toggle("dim", raid.callCool > 0);
+  call.classList.toggle("on", raid.callLeft > 0);
+  setText("[data-call] em", raid.callLeft > 0 ? T.callOn : raid.callCool > 0 ? `${Math.ceil(raid.callCool)}s` : T.callReady);
+  const trap = box.querySelector("[data-trap]") as HTMLElement;
+  trap.classList.toggle("dim", raid.traps <= 0 || state.food < config.economy.trapCost);
+  setText("[data-trap] em", `${raid.traps} · ${config.economy.trapCost} food`);
 }
 
 function setText(sel: string, text: string): void {
   const node = document.querySelector(sel);
-  if (node) {
-    node.textContent = text;
-  }
+  if (node && node.textContent !== text) node.textContent = text;
 }

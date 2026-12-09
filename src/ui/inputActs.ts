@@ -1,19 +1,16 @@
 import { blip, unlock } from "../audio/tones";
-import { buildType, dismissRaid, rally, resetGame, trap, tryBuild, tryHatch } from "../sim/actions";
+import { buildHere, buildType, dismissRaid, rally, resetGame, trap, tryBuild, tryHatch } from "../sim/actions";
 import { tryMandible, tryQueen, tryRocks, tryTrail } from "../sim/buys";
 import { config, type QueenId } from "../sim/config";
-import { claimQuest, collectOffline } from "../sim/meta";
+import { claimQuest, collectOffline, toast } from "../sim/meta";
 import { clearGame } from "../sim/save";
-import type { AntType, GameState } from "../sim/types";
+import { ANT_TYPES, type AntType, type GameState } from "../sim/types";
 
 export function onKey(state: GameState, event: KeyboardEvent, onSave: () => void): void {
   unlock(state);
-  if (event.code === "Digit1") {
-    state.selected = "worker";
-  } else if (event.code === "Digit2") {
-    state.selected = "digger";
-  } else if (event.code === "Digit3") {
-    state.selected = "soldier";
+  const digit = /^Digit([1-8])$/.exec(event.code);
+  if (digit) {
+    state.selected = ANT_TYPES[Number(digit[1]) - 1] ?? state.selected;
   } else if (event.code === "Space") {
     event.preventDefault();
     tryHatch(state, state.selected);
@@ -38,11 +35,18 @@ export function onKey(state: GameState, event: KeyboardEvent, onSave: () => void
 export function onClick(state: GameState, node: HTMLElement, onSave: () => void): void {
   unlock(state);
   const hatch = node.dataset.hatch;
-  if (hatch === "worker" || hatch === "digger" || hatch === "soldier") {
-    const type: AntType = hatch;
+  if (hatch && (ANT_TYPES as readonly string[]).includes(hatch)) {
+    const type = hatch as AntType;
     state.selected = type;
     tryHatch(state, type);
     blip(state, 320);
+  }
+  if (node.dataset.tip) {
+    toast(state, node.dataset.tip);
+    state.toastUntil = state.nowMs + 4500;
+  }
+  if (node.dataset.buildHere !== undefined) {
+    buildHere(state);
   }
   if (node.dataset.panel) {
     state.panel = node.dataset.panel === state.panel ? "" : node.dataset.panel;

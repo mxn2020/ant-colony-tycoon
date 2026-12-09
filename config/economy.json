@@ -3,13 +3,18 @@
   "cols": 12,
   "rows": 24,
   "tunnelCol": 6,
-  "startFood": 30,
+  "startFood": 50,
   "baseStorage": 100,
   "popBase": 12,
   "popPerQueen": 4,
   "trailSize": 8,
-  "trailExtra": 0.5,
-  "trailCosts": [60, 200, 600, 1800],
+  "trailExtra": 0.75,
+  "trailCosts": [
+    60,
+    200,
+    600,
+    1800
+  ],
   "idleWorkerDig": 0.2,
   "mandibleBonus": 0.2,
   "mandibleBase": 80,
@@ -19,9 +24,9 @@
   "colonyFoodBonus": 0.05,
   "treasureStep": 3,
   "treasureBonus": 0.03,
-  "firstRaidSeconds": 240,
+  "firstRaidSeconds": 330,
   "raidEverySeconds": 300,
-  "warningSeconds": 30,
+  "warningSeconds": 45,
   "lossFood": 0.25,
   "damageSeconds": 120,
   "trapDamage": 40,
@@ -36,14 +41,50 @@
   "callSeconds": 8,
   "callCooldown": 40,
   "callCooldownCut": 4,
-  "pocket": [15, 25, 40],
+  "pocket": [
+    15,
+    25,
+    40
+  ],
   "streak": [
-    { "foodMin": 10, "jelly": 0, "soldier": false },
-    { "foodMin": 0, "jelly": 3, "soldier": false },
-    { "foodMin": 20, "jelly": 0, "soldier": false },
-    { "foodMin": 0, "jelly": 5, "soldier": false },
-    { "foodMin": 40, "jelly": 0, "soldier": false },
-    { "foodMin": 0, "jelly": 8, "soldier": false },
-    { "foodMin": 0, "jelly": 15, "soldier": true }
-  ]
+    {
+      "foodMin": 10,
+      "jelly": 0,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 3,
+      "soldier": false
+    },
+    {
+      "foodMin": 20,
+      "jelly": 0,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 5,
+      "soldier": false
+    },
+    {
+      "foodMin": 40,
+      "jelly": 0,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 8,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 15,
+      "soldier": true
+    }
+  ],
+  "retrySeconds": 180,
+  "guardSoldiers": 3,
+  "eggsPerNursery": 2,
+  "raidSeconds": 45
 }

@@ -1,6 +1,7 @@
+import type { EnemyKind } from "../sim/types";
 import { blob, INK, line, type Ctx } from "./draw";
 
-export type EnemyKind = "spider" | "beetle" | "wasp" | "boss";
+export type { EnemyKind };
 
 export function drawEnemy(c: Ctx, kind: EnemyKind, x: number, y: number, ang: number, size: number, t: number): void {
   c.save();
@@ -16,6 +17,10 @@ export function drawEnemy(c: Ctx, kind: EnemyKind, x: number, y: number, ang: nu
     beetle(c, t);
   } else if (kind === "wasp") {
     wasp(c, t);
+  } else if (kind === "termite") {
+    termite(c, t);
+  } else if (kind === "scorpion") {
+    scorpion(c, t);
   } else {
     centipede(c, t);
   }
@@ -92,4 +97,44 @@ function centipede(c: Ctx, t: number): void {
   line(c, [0.26, -0.07, 0.42, -0.16], 0.05, INK);
   line(c, [0.26, 0.07, 0.42, 0.16], 0.05, INK);
   eyes(c, 0.2, 0.06, "#FFFFFF");
+}
+
+/** A pale termite with a big brown head: small, and never alone. */
+function termite(c: Ctx, t: number): void {
+  for (let i = 0; i < 3; i += 1) {
+    for (const s of [-1, 1]) {
+      const w = Math.sin(t * 12 + i * 2 + (s > 0 ? 3 : 0)) * 0.05;
+      line(c, [0.05 - i * 0.12, s * 0.1, 0.1 - i * 0.12 + w, s * 0.3], 0.07, INK);
+    }
+  }
+  blob(c, -0.22, 0, 0.24, 0.16, "#F3E3C3", 0.07);
+  for (const x of [-0.32, -0.2]) line(c, [x, -0.12, x, 0.12], 0.03, "#CDB48A");
+  blob(c, 0.02, 0, 0.1, 0.09, "#E8D2A8", 0.06);
+  blob(c, 0.22, 0, 0.17, 0.15, "#B8743A", 0.07);
+  line(c, [0.36, -0.05, 0.5, -0.1], 0.05, INK);
+  line(c, [0.36, 0.05, 0.5, 0.1], 0.05, INK);
+}
+
+/** A scorpion: armored plates, two pincers and a tail curled over its back with a glowing sting. */
+function scorpion(c: Ctx, t: number): void {
+  for (let i = 0; i < 4; i += 1) {
+    for (const s of [-1, 1]) {
+      const w = Math.sin(t * 8 + i * 1.5 + (s > 0 ? 3 : 0)) * 0.05;
+      line(c, [0.1 - i * 0.12, s * 0.14, 0.15 - i * 0.12 + w, s * 0.38], 0.07, INK);
+    }
+  }
+  for (const s of [-1, 1]) {
+    const snap = Math.max(0, Math.sin(t * 5 + s)) * 0.06;
+    line(c, [0.25, s * 0.12, 0.5, s * 0.3], 0.08, INK);
+    blob(c, 0.6, s * (0.3 - snap), 0.12, 0.08, "#8A3A2A", 0.06, s * 0.4);
+  }
+  const sway = Math.sin(t * 3) * 0.08;
+  c.beginPath(); c.moveTo(-0.3, 0); c.quadraticCurveTo(-0.75, -0.05, -0.55 + sway, 0.38);
+  c.lineWidth = 0.14; c.strokeStyle = INK; c.lineCap = "round"; c.stroke();
+  c.lineWidth = 0.08; c.strokeStyle = "#A8452F"; c.stroke();
+  blob(c, -0.5 + sway, 0.42, 0.07, 0.07, "#FFD54A", 0.04);
+  blob(c, -0.05, 0, 0.34, 0.22, "#A8452F", 0.08);
+  for (const x of [-0.2, -0.05, 0.1]) line(c, [x, -0.18, x, 0.18], 0.035, "#6E2A1C");
+  blob(c, 0.27, 0, 0.13, 0.12, "#8A3A2A", 0.07);
+  eyes(c, 0.31, 0.05, "#FFD54A");
 }

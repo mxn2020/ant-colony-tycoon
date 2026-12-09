@@ -11,7 +11,7 @@ const CLOUDS: Array<[number, number, number, number]> = [
 const DAY = 240;
 const SKY_TOP = -1.5;
 /** 0 at noon, 1 deep in the night. */
-const night = (t: number) => Math.max(0, Math.min(1, Math.cos(((t % DAY) / DAY) * Math.PI * 2) * -1.6 + 0.2));
+export const night = (t: number) => Math.max(0, Math.min(1, Math.cos(((t % DAY) / DAY) * Math.PI * 2) * -1.6 + 0.2));
 
 /** Animated bits above the cached world: the day passing, the sun or the moon, clouds, butterflies, a ladybug and the crystal glow. */
 export function drawSky2(c: Ctx, t: number): void {

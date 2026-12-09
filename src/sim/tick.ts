@@ -1,9 +1,9 @@
 import { finishDig } from "./actions";
-import { bump, refreshLevel } from "./meta";
+import { bump, refreshLevel, toast } from "./meta";
 import { beginRaid, stepRaid } from "./raid";
 import { digPower, foodPerSecond, storageCap } from "./rules";
-import { config } from "./config";
-import type { GameState } from "./types";
+import { ANTS, config } from "./config";
+import { ANT_TYPES, type GameState } from "./types";
 import { emit } from "./events";
 
 export function step(state: GameState, dt: number): void {
@@ -12,8 +12,10 @@ export function step(state: GameState, dt: number): void {
   dig(state, dt);
   grow(state, dt);
   feed(state, dt);
+  scout(state, dt);
   watchRaid(state, dt);
   refreshLevel(state);
+  announce(state);
 }
 
 function dig(state: GameState, dt: number): void {
@@ -43,14 +45,33 @@ function grow(state: GameState, dt: number): void {
   state.jobs = state.jobs.filter((job) => job.left > 0);
   for (const job of done) {
     emit({ k: "hatched", type: job.type });
-    if (job.type === "worker") {
-      state.workers += 1;
-    } else if (job.type === "digger") {
-      state.diggers += 1;
-    } else {
-      state.soldiers += 1;
+    state.ants[job.type] += 1;
+  }
+}
+
+/** Winged scouts bring home a jelly drop now and then. */
+function scout(state: GameState, dt: number): void {
+  if (state.ants.scout <= 0) return;
+  state.scoutClock += dt;
+  const every = ANTS.scout.jellyEvery ?? 60;
+  if (state.scoutClock >= every) {
+    state.scoutClock -= every;
+    state.jelly += state.ants.scout;
+    emit({ k: "jelly", n: state.ants.scout });
+  }
+}
+
+/** A new colony level that opens a new ant type says so, once. */
+function announce(state: GameState): void {
+  if (state.announced >= state.colonyLevel) return;
+  for (const type of ANT_TYPES) {
+    const level = ANTS[type].level;
+    if (level > state.announced && level <= state.colonyLevel) {
+      emit({ k: "unlock", type });
+      toast(state, config.texts.newAnt.replace("{name}", ANTS[type].name));
     }
   }
+  state.announced = state.colonyLevel;
 }
 
 function feed(state: GameState, dt: number): void {

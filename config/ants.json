@@ -1,5 +1,10 @@
 {
-  "worker": { "hatchBase": 10, "hatchGrowth": 1.12, "hatchSeconds": 6, "foodPerSecond": 0.4 },
-  "digger": { "hatchBase": 25, "hatchGrowth": 1.15, "hatchSeconds": 10, "digPower": 1 },
-  "soldier": { "hatchBase": 40, "hatchGrowth": 1.12, "hatchSeconds": 14, "health": 30, "attack": 6 }
+  "worker": { "name": "Worker", "level": 1, "hatchBase": 10, "hatchGrowth": 1.07, "hatchSeconds": 5, "food": 0.6, "health": 0, "attack": 0, "color": "#E0B15A", "size": 1, "desc": "Gathers food all day. Buy trails in the Queen's menu and workers bring in even more." },
+  "digger": { "name": "Digger", "level": 1, "hatchBase": 20, "hatchGrowth": 1.12, "hatchSeconds": 8, "dig": 1, "health": 0, "attack": 0, "color": "#8D6A45", "size": 1.05, "desc": "Digs the cells you mark. More diggers, faster tunnels." },
+  "soldier": { "name": "Soldier", "level": 1, "hatchBase": 25, "hatchGrowth": 1.08, "hatchSeconds": 9, "health": 40, "attack": 8, "fighter": true, "color": "#D85A4A", "size": 1.15, "desc": "Fights the raiders. 3 can live by the queen; barracks make room for more." },
+  "nurse": { "name": "Nurse Ant", "level": 2, "hatchBase": 35, "hatchGrowth": 1.15, "hatchSeconds": 8, "nurse": 0.1, "health": 0, "attack": 0, "color": "#F7A8C8", "size": 1, "desc": "Tends the eggs: every nurse hatches ants 10% faster (up to 60%)." },
+  "leafcutter": { "name": "Leafcutter", "level": 3, "hatchBase": 60, "hatchGrowth": 1.1, "hatchSeconds": 10, "food": 1.4, "farmBoost": 0.1, "health": 0, "attack": 0, "color": "#7CC254", "size": 1.1, "desc": "Carries leaves for the fungus: lots of food, and every fungus farm grows 10% more per leafcutter." },
+  "fire": { "name": "Fire Ant", "level": 4, "hatchBase": 80, "hatchGrowth": 1.1, "hatchSeconds": 11, "health": 35, "attack": 5, "splash": true, "fighter": true, "color": "#FF7A3D", "size": 1.1, "desc": "Sprays acid on every raider at once. Best against swarms of termites." },
+  "bullet": { "name": "Bullet Ant", "level": 5, "hatchBase": 150, "hatchGrowth": 1.1, "hatchSeconds": 14, "health": 140, "attack": 22, "fighter": true, "color": "#2E2A3A", "size": 1.35, "desc": "The heavy hitter: very tough, with the most painful sting. Breaks beetle and scorpion armor." },
+  "scout": { "name": "Winged Scout", "level": 6, "hatchBase": 110, "hatchGrowth": 1.1, "hatchSeconds": 11, "health": 30, "attack": 10, "flyer": true, "fighter": true, "jellyEvery": 60, "color": "#9FD7FF", "size": 1.1, "desc": "Flies: full damage to wasps, which ground fighters only half hit. Brings home a royal jelly drop every minute." }
 }

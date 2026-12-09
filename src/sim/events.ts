@@ -4,10 +4,11 @@
  */
 export type ColonyEvent =
   | { k: "dug"; col: number; row: number; food: number }
-  | { k: "hatched"; type: "worker" | "digger" | "soldier" }
+  | { k: "hatched"; type: import("./types").AntType }
+  | { k: "unlock"; type: import("./types").AntType } | { k: "jelly"; n: number }
   | { k: "built"; col: number; row: number; up: boolean }
   | { k: "treasure"; col: number; row: number }
   | { k: "level"; level: number }
-  | { k: "raid" } | { k: "won" } | { k: "lost" } | { k: "quest" } | { k: "no" };
+  | { k: "raid" } | { k: "won" } | { k: "lost" } | { k: "quest" } | { k: "no" } | { k: "call" } | { k: "trap" };
 export const events: ColonyEvent[] = [];
 export const emit = (e: ColonyEvent): void => { if (events.length < 64) events.push(e); };

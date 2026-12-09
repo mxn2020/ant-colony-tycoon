@@ -1,14 +1,13 @@
-import { config } from "./config";
+import { ANTS, config } from "./config";
 import { createGame } from "./map";
 import { bump, noteTreasure, toast } from "./meta";
 import { emit } from "./events";
-import { neighbors, roomAt } from "./query";
-import { closeRaid, placeTrap, useCall } from "./raid";
+import { freeSideCell, neighbors, population, roomAt } from "./query";
+import { closeRaid, fighterCount, placeTrap, useCall } from "./raid";
 import {
   freeNursery,
   hatchCost,
   hatchSeconds,
-  hatchSlots,
   isRoomId,
   layerOpen,
   popCap,
@@ -76,20 +75,27 @@ export function tryHatch(state: GameState, type: AntType): string {
     state.tutorial = 2;
   }
   bump(state, "hatch", 1);
-  if (type === "soldier") {
+  if (ANTS[type].fighter) {
     bump(state, "soldiers", 1);
+    if (state.tutorial === 3) state.tutorial = 4;
   }
   return "";
 }
 
-function hatchBlock(state: GameState, type: AntType): string {
-  if (state.jobs.length >= hatchSlots(state) && !freeNursery(state)) {
-    return "Nurseries are busy";
+/** Why an ant can't hatch right now, or "" when it can. The hatch buttons show the same reason. */
+export function hatchBlock(state: GameState, type: AntType): string {
+  const spec = ANTS[type];
+  if (state.colonyLevel < spec.level) {
+    return config.texts.antLocked.replace("{n}", String(spec.level));
   }
-  if (state.workers + state.diggers + state.soldiers + state.jobs.length >= popCap(state)) {
+  if (!freeNursery(state)) {
+    return config.texts.nurseryFull;
+  }
+  if (!spec.fighter && population(state) >= popCap(state)) {
     return config.texts.dorm;
   }
-  if (type === "soldier" && state.soldiers + state.jobs.filter((job) => job.type === "soldier").length >= soldierCap(state)) {
+  const fighters = fighterCount(state) + state.jobs.filter((job) => ANTS[job.type].fighter).length;
+  if (spec.fighter && fighters >= soldierCap(state)) {
     return config.texts.barracks;
   }
   if (state.food < hatchCost(state, type)) {
@@ -159,6 +165,15 @@ export function finishDig(state: GameState, cell: Cell): void {
   if (cell.treasure) {
     noteTreasure(state, cell.treasure);
   }
+}
+
+/** The Build button: the spot last tapped if it can still take a chamber, else the first free side tunnel, else a pointer to dig one. */
+export function buildHere(state: GameState): void {
+  const cell = state.cells.find((c) => c.col === state.buildCol && c.row === state.buildRow);
+  if (cell && cell.dug && cell.row >= 1 && cell.col !== config.economy.tunnelCol) { state.panel = "build"; return; }
+  const free = freeSideCell(state);
+  if (!free) { say(state, config.texts.digSideFirst); return; }
+  openBuild(state, free.col, free.row);
 }
 
 export function openBuild(state: GameState, col: number, row: number): void {

@@ -1,4 +1,5 @@
-import type { GameState } from "../sim/types";
+import { ANTS } from "../sim/config";
+import { ANT_TYPES, type GameState } from "../sim/types";
 import { drawAnt, type AntKind } from "./ants";
 import type { Ctx } from "./draw";
 import { COLS, QUEEN_ROW, TUNNEL } from "./layout";
@@ -16,8 +17,14 @@ function targetFor(state: GameState, view: View, kind: AntKind, i: number): numb
     return COLS + TUNNEL;
   }
   // A raid: everyone who cannot fight hides by the queen, and the soldiers hold the top of the shaft.
-  if (state.raid && !state.raid.outcome) return kind === "soldier" ? (1 + (i % 2)) * COLS + TUNNEL : (QUEEN_ROW - 1) * COLS + TUNNEL;
-  if (kind === "soldier") {
+  const fighter = kind !== "queen" && ANTS[kind].fighter;
+  if (state.raid && !state.raid.outcome) return fighter ? (1 + (i % 2)) * COLS + TUNNEL : (QUEEN_ROW - 1) * COLS + TUNNEL;
+  if (kind === "nurse") {
+    // Nurses stay with the eggs.
+    const homes = state.rooms.filter((r) => r.type === "nursery").map((r) => ({ col: r.col, row: r.row }));
+    return pick(homes.length ? homes : cells, i);
+  }
+  if (fighter) {
     const main = cells.filter((cell) => cell.col === TUNNEL);
     return pick(main.length > 0 ? main : cells, i + 2);
   }
@@ -50,11 +57,7 @@ export function drawCrowd(c: Ctx, state: GameState, view: View): void {
   }
   const walk = view.walk;
   const queen = queenIndex();
-  const counts: Array<[AntKind, number]> = [
-    ["worker", state.workers],
-    ["digger", state.diggers],
-    ["soldier", state.soldiers],
-  ];
+  const counts: Array<[AntKind, number]> = ANT_TYPES.map((t) => [t, state.ants[t]]);
   const total = counts.reduce((sum, [, n]) => sum + n, 0);
   const scale = total > CAP ? CAP / total : 1;
   const t = view.time;
@@ -64,10 +67,10 @@ export function drawCrowd(c: Ctx, state: GameState, view: View): void {
     for (let i = 0; i < n; i += 1) {
       const want = targetFor(state, view, kind, i);
       const path = pathTo(walk, state, want === queen ? COLS + TUNNEL : want);
-      const pause = kind === "digger" ? 2.2 : kind === "soldier" ? 1.6 : 0.6;
+      const pause = kind === "digger" ? 2.2 : kind === "nurse" ? 3 : kind !== "worker" && kind !== "leafcutter" ? 1.6 : 0.6;
       const move = Math.max(0.2, path.len / SPEED);
       const cycle = 2 * move + 2 * pause;
-      const tt = (t + i * 1.37 + (kind === "digger" ? 3 : kind === "soldier" ? 5 : 0)) % cycle;
+      const tt = (t + i * 1.37 + ANT_TYPES.indexOf(kind as (typeof ANT_TYPES)[number]) * 2.3) % cycle;
       let s = 0;
       let up = false;
       let moving = true;
@@ -95,10 +98,10 @@ export function drawCrowd(c: Ctx, state: GameState, view: View): void {
         x: p.x - hy * lane * 0.9,
         y: p.y + hx * lane * 0.9,
         ang: moving || Math.abs(hx) + Math.abs(hy) > 0.1 ? Math.atan2(hy, hx) : Math.PI / 2,
-        size: 0.72,
+        size: 0.86 * (kind === "queen" ? 1 : ANTS[kind].size),
         phase: t * 7 + i,
         moving,
-        carry: kind === "worker" && up,
+        carry: (kind === "worker" || kind === "leafcutter") && up,
       });
     }
   }
@@ -109,7 +112,7 @@ function trails(c: Ctx, state: GameState, view: View, walk: NonNullable<View["wa
   if (state.raid && !state.raid.outcome) return;
   c.fillStyle = "rgba(255,200,87,0.35)";
   const seen = new Set<number>();
-  for (let i = 0; i < Math.min(6, state.workers); i += 1) {
+  for (let i = 0; i < Math.min(6, state.ants.worker); i += 1) {
     const want = targetFor(state, view, "worker", i);
     if (seen.has(want)) continue;
     seen.add(want);

@@ -1,6 +1,8 @@
 {
-  "spider": { "name": "Spider", "health": 24, "attack": 4, "flying": false, "level": 1 },
-  "beetle": { "name": "Beetle", "health": 60, "attack": 5, "flying": false, "level": 3, "armor": 0.3 },
-  "wasp": { "name": "Wasp", "health": 18, "attack": 6, "flying": true, "level": 5 },
-  "boss": { "name": "Centipede", "health": 600, "attack": 14, "flying": false, "level": 6 }
+  "spider": { "name": "Spider", "health": 24, "attack": 4, "flying": false, "level": 1, "armor": 0, "desc": "A quick hunter. Your first raiders." },
+  "termite": { "name": "Termite", "health": 10, "attack": 1.6, "flying": false, "level": 2, "armor": 0, "swarm": 2, "desc": "Weak alone, but they come in swarms. Fire ants burn whole swarms." },
+  "beetle": { "name": "Beetle", "health": 60, "attack": 5, "flying": false, "level": 3, "armor": 0.3, "desc": "Armored: takes less damage, except from bullet ants." },
+  "scorpion": { "name": "Scorpion", "health": 110, "attack": 9, "flying": false, "level": 4, "armor": 0.2, "desc": "A big armored stinger. Traps and bullet ants bring it down." },
+  "wasp": { "name": "Wasp", "health": 18, "attack": 6, "flying": true, "level": 5, "armor": 0, "desc": "Flies: traps miss it and ground fighters only half hit it. Winged scouts hit it fully." },
+  "boss": { "name": "Centipede", "health": 600, "attack": 14, "flying": false, "level": 6, "armor": 0, "desc": "The boss. Comes every 5th raid from colony level 6." }
 }

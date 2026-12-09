@@ -2,6 +2,18 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v5 (9 Dec 2026)
+- Fixed: the panels could not be used. The title screen's style covered every panel, so Build, Queen, Book, Quests, Settings and the raid result ignored taps. Every panel works now.
+- Five new ants, one opening at each colony level from 2 to 6: Nurse Ants hatch eggs faster, Leafcutters bring lots of food and feed the fungus farms, Fire Ants spray every raider at once, Bullet Ants break armor, and Winged Scouts hit wasps fully and bring home royal jelly. Each one is announced when it opens, and the goal line says which ant comes next.
+- New raiders: termite swarms and armored scorpions join spiders, beetles, wasps and the centipede, and raids mix them.
+- Raids you can win and follow: the first raid comes later and brings 2 spiders, a lost raid comes back the same size 3 minutes later instead of growing, and the queen houses 3 guards without barracks. Before every raid a forecast says whether your fighters will hold, or how many more soldiers you need. During the fight a raid bar shows both sides' strength and has the Queen's call and Pebble trap buttons; the fight happens on screen with health bars, every kind of fighter, acid, falling traps and golden calls. The result says clearly "Raid driven off!" or "Raid lost", with what it cost and a tip.
+- Fighters live by the queen and in the barracks and no longer fill up the colony, so a full colony can always raise soldiers.
+- Nurseries hatch several eggs at once (more per level), not one at a time.
+- A deeper farm: soil in wavy layers with grain, pebbles, roots, fossils and depth shade; tunnels with rough crumbly walls, shadows under the roof and worn floors; chambers are real caves with their own light, furniture that grows with them and ants living in them; a proper throne room for the queen. Ants are bigger, and each type looks different. On wide screens the ground goes on past the farm with worm burrows, a sleeping mole and seed caches.
+- The soil shows what you can do: soft brackets on every cell you can dig next, and closed layers are marked with the colony level that opens them.
+- Onboarding: one step at a time with the ghost hand: dig, hatch a worker, tap your new tunnel to build a Food store, hatch a soldier. The Build button finds a spot for you. Every number at the top explains itself when tapped, and every panel row has a picture, what it does and its price.
+- Real music and sound: a cozy kalimba and guitar tune for the colony that cross-fades into a taiko and brass march during raids, and recorded-style sounds for digging, hatching, building, treasures, levels, raids, traps and the queen's call. The preview videos have this music and sound.
+
 ## v4.1 (8 Dec 2026)
 - Every chamber looks like what it is: the food store fills up with your food, eggs lie in the nursery while ants hatch, the fungus farm glows green and puffs spores, banners wave in the barracks, the vault glitters, and the queen's chamber shines purple.
 - The colony behaves: amber scent trails show where the workers carry food, diggers throw crumbs at the dig face, a happy worker shows a heart now and then, and you hear the ants chatter.

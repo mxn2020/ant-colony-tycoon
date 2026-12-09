@@ -1,6 +1,9 @@
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
-export type AntType = "worker" | "digger" | "soldier";
+export const ANT_TYPES = ["worker", "digger", "soldier", "nurse", "leafcutter", "fire", "bullet", "scout"] as const;
+export type AntType = (typeof ANT_TYPES)[number];
+/** Enemy kinds from config/raids.json. */
+export type EnemyKind = "spider" | "termite" | "beetle" | "scorpion" | "wasp" | "boss";
 
 export type LayerName = "surface" | "topsoil" | "clay" | "roots" | "crystal";
 
@@ -35,7 +38,9 @@ export interface HatchJob {
 }
 
 export interface Enemy {
+  kind: EnemyKind;
   name: string;
+  armor: number;
   hp: number;
   maxHp: number;
   attack: number;
@@ -45,8 +50,9 @@ export interface Enemy {
 
 export interface Raid {
   enemies: Enemy[];
-  soldierHp: number;
-  soldierMax: number;
+  /** The defenders' shared stamina: when it runs out, the raid is lost. */
+  guardHp: number;
+  guardMax: number;
   traps: number;
   callLeft: number;
   callCool: number;
@@ -54,6 +60,10 @@ export interface Raid {
   outcome: "" | "win" | "lose";
   jelly: number;
   food: number;
+  /** Food the raiders carried off on a loss. */
+  stolen: number;
+  /** What to do better next time, shown on a loss. */
+  tip: string;
 }
 
 export interface Quest {
@@ -68,10 +78,13 @@ export interface GameState {
   version: number;
   food: number;
   jelly: number;
-  workers: number;
-  diggers: number;
-  soldiers: number;
+  /** Grown ants of each type (eggs still in the nursery are in `jobs`). */
+  ants: Record<AntType, number>;
   hatched: Record<AntType, number>;
+  /** Seconds toward the scouts' next jelly drop. */
+  scoutClock: number;
+  /** The highest colony level whose new ant was already announced. */
+  announced: number;
   cells: Cell[];
   rooms: Room[];
   nextRoomId: number;

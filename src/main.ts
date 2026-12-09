@@ -1,6 +1,6 @@
 import { platform } from "#platform";
 import { nullAds } from "./ads/nullAds";
-import { pumpMusic, suspend, unlock } from "./audio/tones";
+import { audioTap, pumpMusic, suspend, unlock } from "./audio/tones";
 import { ensureQuests } from "./sim/meta";
 import { loadGame, saveGame, useStore } from "./sim/save";
 import { step } from "./sim/tick";
@@ -9,16 +9,21 @@ import { mountHud, paintHud } from "./ui/hud";
 import { paintPanel } from "./ui/panels";
 import { makeView } from "./view/boot";
 import { paintWorld, resize } from "./view/scene";
+import { paintSides } from "./view/sides";
 import { playEvents } from "./view/react";
 import { paintGuide } from "./ui/guide";
 import { titleScreen } from "./ui/title";
+import { hatchBlock, openBuild, toggleDig, tryBuild, tryHatch } from "./sim/actions";
+import { forecast } from "./sim/raid";
+import { nextGoal } from "./sim/meta";
+import { mountIcons } from "./ui/icons";
 
 const canvas = document.querySelector("#view");
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("Missing view");
 }
 
-await platform.init("4.1.0"); // the save may live in the player's account, so nothing starts before the site is ready
+await platform.init("5.0.0"); // the save may live in the player's account, so nothing starts before the site is ready
 useStore(platform.store());
 // The site pauses on a hidden tab or its own overlay: the colony stops and the audio holds until resume.
 let held = false;
@@ -29,6 +34,7 @@ const state = loadGame(Date.now());
 const view = makeView(canvas);
 // The site's own sound switch: it can only silence the game, never turn on what the player switched off.
 platform.onMute((off) => { if (off) { state.mute = true; suspend(); } });
+mountIcons();
 mountHud();
 bindInput(state, view, () => saveGame(state));
 
@@ -59,6 +65,7 @@ function frame(now: number): void {
   resize(view);
   playEvents(view);
   paintWorld(state, view);
+  paintSides(view);
   paintHud(state);
   document.body.classList.toggle("alarm", !!state.raid && !state.raid.outcome);
   paintPanel(state);
@@ -82,4 +89,4 @@ void ads.showMidgame("boot");
 platform.gameplay(true);
 platform.loaded();
 requestAnimationFrame(frame);
-if (new URLSearchParams(location.search).has("debug")) (window as unknown as { game: object }).game = { state, view, step: (s: number) => { for (let i = 0; i < s * 20; i++) step(state, 0.05); } };
+if (new URLSearchParams(location.search).has("debug")) (window as unknown as { game: object }).game = { state, view, step: (s: number) => { for (let i = 0; i < s * 20; i++) step(state, 0.05); }, sim: { tryHatch, tryBuild, toggleDig, openBuild, forecast, hatchBlock, nextGoal }, audioTap };
