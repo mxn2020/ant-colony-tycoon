@@ -50,6 +50,8 @@ export interface Enemy {
 
 export interface Raid {
   enemies: Enemy[];
+  /** This raid's twist ("" none, a raider kind it leans to, or "rear"), and the back-tunnel group still to come and when (raid seconds). */
+  twist?: string; rear?: Enemy[]; rearAt?: number;
   /** The defenders' shared stamina: when it runs out, the raid is lost. */
   guardHp: number;
   guardMax: number;
@@ -110,6 +112,8 @@ export interface GameState {
   rockBreakers: boolean;
   colonyLevel: number;
   raidNumber: number;
+  /** The raids-won count at which a back-tunnel group was last seen (a lost rear raid comes back, and then the forecast counts that group); -1 none. */
+  rearSeen: number;
   nextRaidAt: number;
   warning: number;
   raid: Raid | null;

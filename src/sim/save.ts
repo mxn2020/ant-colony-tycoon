@@ -53,6 +53,7 @@ export function migrate(raw: Partial<GameState>): GameState | null {
   const state = data as GameState;
   state.trip ??= null; state.trips ??= 0;
   state.aphids ??= 0; state.dew ??= 0; state.milkings ??= 0;
+  state.rearSeen ??= -1;
   return state;
 }
 

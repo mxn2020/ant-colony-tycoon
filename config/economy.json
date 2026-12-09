@@ -88,10 +88,11 @@
   "eggsPerNursery": 2,
   "raidSeconds": 45,
   "raidGrowth": {
-    "_": "Raids outgrow soldiers alone: raiders per raid won, and each raider's health and attack per colony level above 1.",
+    "_": "Raids outgrow soldiers alone: raiders per raid won; each raider's health and attack per colony level above 1; and toughness (health and attack) per raid won, so raids keep growing after the last colony level.",
     "perWin": 1.5,
     "health": 0.8,
-    "attack": 0.6
+    "attack": 0.6,
+    "perWinToughness": 0.2
   },
   "raidLoss": {
     "_": "A lost raid: food stolen (the larger of the share of the stores and these seconds of income), the share of fighters that fall, and how many fungus farms are trampled for damageSeconds.",
@@ -99,5 +100,23 @@
     "fighters": 0.34,
     "farms": 2
   },
-  "raidWinSeconds": 30
+  "raidWinSeconds": 30,
+  "raidTwists": {
+    "_": "From the raid after `fromWins` wins, each raid has a twist, picked by the number of raids won (so a lost raid comes back the same): a raider type it leans to, or `rear`, a hidden group from the back tunnel (`share` of the raiders, arriving at `at` of the raid's time) that the forecast cannot count.",
+    "fromWins": 3,
+    "cycle": [
+      "wasp",
+      "rear",
+      "beetle",
+      "termite",
+      "rear",
+      ""
+    ],
+    "lean": 0.5,
+    "rear": {
+      "share": 0.4,
+      "at": 0.33
+    }
+  },
+  "callBoost": 2
 }

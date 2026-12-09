@@ -62,6 +62,7 @@ export function createGame(now: number): GameState {
     rockBreakers: false,
     colonyLevel: 1,
     raidNumber: 0,
+    rearSeen: -1,
     nextRaidAt: eco.firstRaidSeconds,
     warning: 0,
     raid: null,

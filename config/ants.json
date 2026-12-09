@@ -73,12 +73,13 @@
     "hatchGrowth": 1.1,
     "hatchSeconds": 11,
     "health": 35,
-    "attack": 5,
+    "attack": 6,
     "splash": true,
     "fighter": true,
     "color": "#FF7A3D",
     "size": 1.1,
-    "desc": "Sprays acid on every raider at once. Best against swarms of termites."
+    "desc": "Sprays acid on up to 4 raiders at once. Best against swarms of termites.",
+    "splashTargets": 4
   },
   "bullet": {
     "name": "Bullet Ant",

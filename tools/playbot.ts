@@ -2,21 +2,21 @@
  * A headless player for the real sim: digs, builds what is short, hatches workers and the best ants open, raises fighters when the
  * raid forecast says it would lose, buys queen upgrades with jelly, and uses the queen's call and the pebble trap in every raid.
  * It plays like a sensible, attentive player (one decision a second) and reports the raids and how the colony grows.
- * Usage: npx tsx tools/playbot.ts [minutes=60] [--lazy] [--passive] [--raids] [--why]
- *   --lazy: never raises fighters from the forecast (a careless player); --passive: never taps the queen's call or the trap;
+ * Usage: npx tsx tools/playbot.ts [minutes=60] [--lazy] [--careful] [--passive] [--raids] [--why]
+ *   --lazy: never raises fighters from the forecast (a careless player); --careful: over-prepares for rear raids; --passive: never taps the queen's call or the trap;
  *   --raids / --why: log each raid's forces / the food rate's inputs.
  */
 import { useStore, loadGame } from "../src/sim/save";
 import { step } from "../src/sim/tick";
 import { toggleDig, tryHatch, hatchBlock, tryBuild, openBuild, rally, trap, dismissRaid } from "../src/sim/actions";
 import { tryQueen } from "../src/sim/buys";
-import { forecast, FIGHTERS } from "../src/sim/raid";
+import { forecast, FIGHTERS, twistOf } from "../src/sim/raid";
 import { layerOpen, roomCost, popCap, storageCap, foodPerSecond, soldierCap } from "../src/sim/rules";
 import { neighbors, roomAt, population, freeSideCell } from "../src/sim/query";
 import { config } from "../src/sim/config";
 import { ANT_TYPES, type GameState, type RoomType } from "../src/sim/types";
 
-const minutes = Number(process.argv.find((a) => /^\d+$/.test(a)) ?? 60), lazy = process.argv.includes("--lazy"), passive = process.argv.includes("--passive");
+const minutes = Number(process.argv.find((a) => /^\d+$/.test(a)) ?? 60), lazy = process.argv.includes("--lazy"), careful = process.argv.includes("--careful"), passive = process.argv.includes("--passive");
 useStore({ get: () => null, set: () => {}, remove: () => {} });
 const s: GameState = loadGame(Date.UTC(2026, 11, 9));
 const log: string[] = [];
@@ -40,15 +40,18 @@ function build(type: RoomType): boolean {
 }
 function decide(): void {
   if (s.raid) {
-    if (s.raid.elapsed < 1.01 && process.argv.includes("--raids")) console.log(`${at()} raid ${raids + 1}: ${s.raid.enemies.length} raiders hp ${Math.round(s.raid.enemies.reduce((a, e) => a + e.hp, 0))} vs guard hp ${Math.round(s.raid.guardHp)}, fighters ${FIGHTERS.reduce((n, t) => n + s.ants[t], 0)}/${soldierCap(s)}, food ${Math.round(s.food)}`);
+    if (s.raid.elapsed < 1.01 && process.argv.includes("--raids")) console.log(`${at()} raid ${raids + 1} [${s.raid.twist || "-"}${s.raid.rear ? "+" + s.raid.rear.length : ""}]: ${s.raid.enemies.length} raiders hp ${Math.round(s.raid.enemies.reduce((a, e) => a + e.hp, 0))} vs guard hp ${Math.round(s.raid.guardHp)}, fighters ${FIGHTERS.reduce((n, t) => n + s.ants[t], 0)}/${soldierCap(s)}, food ${Math.round(s.food)}`);
     if (!passive) { rally(s); trap(s); }
+    if (s.raid.outcome && process.argv.includes("--raids")) console.log(`${at()}   -> ${s.raid.outcome} in ${s.raid.elapsed.toFixed(0)}s, guard left ${Math.round(s.raid.guardHp)}/${Math.round(s.raid.guardMax)}`);
     if (s.raid.outcome) { raids++; if (s.raid.outcome === "lose") { lost++; stolen += s.raid.stolen; log.push(`${at()} raid ${raids} LOST (${Math.round(s.raid.stolen)} food stolen)`); } dismissRaid(s); }
     return;
   }
   digSomething();
   for (const id of Object.keys(config.queen)) tryQueen(s, id as never);
   const f = forecast(s);
-  if (!lazy && !f.win) {
+  // --careful: on a rear-raid warning, raise fighters up to the cap (the forecast can't count the back-tunnel group).
+  const spare = careful && s.warning > 0 && twistOf(s) === "rear" && FIGHTERS.reduce((n, t) => n + s.ants[t], 0) < soldierCap(s);
+  if (!lazy && (!f.win || spare)) {
     const fighter = [...FIGHTERS].reverse().find((t) => !hatchBlock(s, t));
     if (fighter) { tryHatch(s, fighter); return; }
     if (fighterCountCap()) build("barracks");
@@ -71,4 +74,5 @@ for (let t = 0; t < minutes * 60; t++) {
   if (s.colonyLevel !== lastLevel) { log.push(`${at()} colony level ${s.colonyLevel}  food/s ${foodPerSecond(s).toFixed(1)}`); lastLevel = s.colonyLevel; }
 }
 console.log(log.join("\n"));
+console.log(`barracks ${s.rooms.filter((r) => r.type === "barracks").map((r) => r.level).join(",")}  fighters ${FIGHTERS.map((t) => t + " " + s.ants[t]).join(", ")}`);
 console.log(`${minutes} min ${lazy ? "(lazy)" : ""}: level ${s.colonyLevel}, raids ${raids}, lost ${lost}, food stolen ${Math.round(stolen)}, food/s ${foodPerSecond(s).toFixed(1)}, ants ${population(s)}`);

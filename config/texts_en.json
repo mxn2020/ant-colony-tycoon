@@ -47,7 +47,8 @@
     "more": "Tip: about {n} more soldiers would have won it. The same raid comes back in 3 minutes.",
     "flyers": "Tip: wasps fly. Winged scouts hit them fully; traps can't.",
     "swarm": "Tip: fire ants burn a whole termite swarm at once.",
-    "call": "Tip: tap the Queen's call during the fight to double your fighters' damage, and drop traps on big raiders."
+    "call": "Tip: tap the Queen's call during the fight to double your fighters' damage, and drop traps on big raiders.",
+    "rear": "Tip: the back-tunnel raiders come a third of the way in. Raise a few fighters more than the forecast asks, and save the Queen's call for them."
   },
   "hintWaitDig": "Your digger is digging the new tunnel…",
   "hintBuild": "Tap your new side tunnel to build a chamber there: start with a Food store",
@@ -123,5 +124,13 @@
   "menuQuests": "Quests",
   "menuSettings": "Settings",
   "fallen": "{n} fighters fell",
-  "trampled": "{n} fungus farms trampled: no food from them for 2 minutes"
+  "trampled": "{n} fungus farms trampled: no food from them for 2 minutes",
+  "twist": {
+    "wasp": "Scouts spot wasps: winged scouts hit them fully.",
+    "beetle": "Scouts spot armored beetles: bullet ants pierce armor.",
+    "termite": "Scouts spot a termite swarm: fire ants burn several at once.",
+    "rear": "Scouts hear more coming from the back tunnel: have fighters to spare!",
+    "rearKnown": "The back-tunnel raiders are back, and counted this time."
+  },
+  "rearArrive": "More raiders from the back tunnel!"
 }

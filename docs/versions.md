@@ -2,6 +2,12 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v8.1 (9 Dec 2026)
+- Raids with a twist: from the fourth raid on, raids lean to one raider type (wasps, armored beetles or a termite swarm), each needing the right ants, or come as rear raids: a hidden group arrives through the back tunnel a third of the way into the fight. The forecast can't count that group; the warning only says it is coming, so over-prepare and save the Queen's call. A lost rear raid comes back, and then the forecast counts the group.
+- Raiders grow tougher with every raid won, so a maxed-out colony still has to fight for it.
+- Fire ants spray up to 4 raiders at once instead of the whole raid (they out-hit ten soldiers before), with a little more bite.
+- Play-bot runs over 90 minutes: an attentive player who uses the Queen's call never loses; one who only follows the forecast loses each new rear raid and the late raids; a careless one loses everything.
+
 ## v8 (9 Dec 2026)
 - A fair economy, because food ran away from everything: a fungus farm used to cost the same however many you had, so a colony could fill every tunnel with farms and earn 400 food a second after five minutes. Each further farm now costs more than the last (stores and barracks too), and leafcutters boost farms by 4% each, up to double. Food still grows fast, but saving for fighters, barracks and the queen is a real choice again.
 - Raids are a threat: raiders get tougher at every colony level and more come with each raid you win, so you need barracks, the right ants and the queen's upgrades, not only more soldiers.

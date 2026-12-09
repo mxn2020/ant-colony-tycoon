@@ -3,7 +3,7 @@ import { fmt } from "../sim/format";
 import { freeSideCell, population } from "../sim/query";
 import { foodPerSecond, hatchCost, popCap, storageCap } from "../sim/rules";
 import { hatchBlock } from "../sim/actions";
-import { fighterCount, forecast } from "../sim/raid";
+import { fighterCount, forecast, twistOf } from "../sim/raid";
 import { nextGoal } from "../sim/meta";
 import { ANT_TYPES, type AntType, type GameState } from "../sim/types";
 import { TRIPS } from "../sim/trips";
@@ -112,8 +112,10 @@ function hintText(state: GameState): string {
   if (state.warning > 0) {
     if (state.activeMs - forecastAt > 1000) { forecastAt = state.activeMs; lastForecast = forecast(state); }
     const when = `${T.raidSoon} ${Math.ceil(state.warning)}s.`;
-    if (lastForecast.win) return `${when} ${T.forecastWin}`;
-    return `${when} ${T.forecastLose.replace("{n}", String(lastForecast.soldiersMore))}`;
+    const kind = twistOf(state), seen = kind === "rear" && state.rearSeen === state.stats.raidsWon;
+    const twist = (T.twist as Record<string, string>)[seen ? "rearKnown" : kind] ?? "";
+    const odds = lastForecast.win ? T.forecastWin : T.forecastLose.replace("{n}", String(lastForecast.soldiersMore));
+    return `${when} ${odds}${twist ? ` ${twist}` : ""}`;
   }
   if (state.raid) return "";
   const steps = [T.hintDig, T.hintHatch, freeSideCell(state) ? T.hintBuild : T.hintWaitDig, T.hintSoldier];
