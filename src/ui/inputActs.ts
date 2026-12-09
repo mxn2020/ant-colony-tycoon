@@ -4,6 +4,7 @@ import { tryMandible, tryQueen, tryRocks, tryTrail } from "../sim/buys";
 import { config, type QueenId } from "../sim/config";
 import { claimQuest, collectOffline, toast } from "../sim/meta";
 import { collectTrip, startTrip } from "../sim/trips";
+import { buyAphid, milk } from "../sim/ranch";
 import { clearGame } from "../sim/save";
 import { ANT_TYPES, type AntType, type GameState } from "../sim/types";
 
@@ -87,6 +88,12 @@ export function onClick(state: GameState, node: HTMLElement, onSave: () => void)
   }
   if (node.dataset.unload !== undefined) {
     collectTrip(state);
+  }
+  if (node.dataset.milk !== undefined) {
+    milk(state);
+  }
+  if (node.dataset.aphid !== undefined) {
+    buyAphid(state);
   }
   if (node.dataset.collect !== undefined) {
     collectOffline(state);

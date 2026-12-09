@@ -124,6 +124,10 @@ export interface GameState {
   /** The foraging trip out (or home and waiting), and the trips made. */
   trip: Trip | null;
   trips: number;
+  /** The aphid ranch on the surface: the herd, how full of honeydew it is (0 to 1), and the times it was milked. */
+  aphids: number;
+  dew: number;
+  milkings: number;
   savedAt: number;
   offlineFood: number;
   showWelcome: boolean;

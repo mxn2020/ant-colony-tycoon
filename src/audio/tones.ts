@@ -112,6 +112,10 @@ export function react(e: ColonyEvent): void {
     case "tripOut": play("build", 0.7, 1.15); break;
     case "tripHome": play("quest"); break;
     case "tripLoot": play("treasure"); break;
+    case "ranchOpen": play("unlock"); break;
+    case "dewFull": play("food", 0.6, 1.2); break;
+    case "milk": play(e.jelly ? "jelly" : "food", 0.9, 0.9); break;
+    case "aphid": play("hatch", 0.8, 1.2); break;
   }
 }
 

@@ -3,7 +3,9 @@ import { openBuild, queueLine, toggleDig } from "../sim/actions";
 import { at } from "../sim/query";
 import type { GameState } from "../sim/types";
 import { onClick, onKey } from "./inputActs";
-import { screenToGrid } from "../view/layout";
+import { screenToGrid, screenToWorld } from "../view/layout";
+import { ranchHit } from "../view/ranch";
+import { milk, ranchFull } from "../sim/ranch";
 import { scrollBy, type View } from "../view/scene";
 
 export function bindInput(state: GameState, view: View, onSave: () => void): void {
@@ -57,6 +59,14 @@ export function bindInput(state: GameState, view: View, onSave: () => void): voi
     drag = false;
     if (held || moved > 12) {
       held = false;
+      return;
+    }
+    // The aphids on the surface: a full herd is milked at a tap, otherwise the ranch opens.
+    const rect = canvas.getBoundingClientRect(), point = screenToWorld(view, event.clientX - rect.left, event.clientY - rect.top);
+    if (point && state.aphids > 0 && ranchHit(point.x, point.y)) {
+      if (ranchFull(state)) milk(state); else state.panel = "ranch";
+      blip(state, 260);
+      onSave();
       return;
     }
     const spot = pick(event);

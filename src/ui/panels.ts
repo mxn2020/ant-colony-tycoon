@@ -4,6 +4,7 @@ import { roomAt } from "../sim/query";
 import { hatchBlock } from "../sim/actions";
 import { hatchCost, mandibleCost, queenCost, roomCost, trailCost } from "../sim/rules";
 import { TRIPS, crew, tripBlock, tripReward } from "../sim/trips";
+import { aphidCost, milkLoot } from "../sim/ranch";
 import { ANT_TYPES, type EnemyKind, type GameState, type RoomType } from "../sim/types";
 
 const T = config.texts;
@@ -49,6 +50,7 @@ function body(state: GameState): string {
     case "raid": return state.raid ? raidBody(state) : "";
     case "welcome": return welcomeBody(state);
     case "trips": return tripsBody(state);
+    case "ranch": return ranchBody(state);
     default: return "";
   }
 }
@@ -163,6 +165,18 @@ function tripsBody(state: GameState): string {
     return row("ic ic-trip", s.name, desc, btn(`data-trip="${s.id}"`, T.tripGo, why !== ""));
   });
   return `<h2>${T.tripsTitle}</h2><p>${T.tripsIntro}</p>${head}<div class="rows">${rows.join("")}</div><p class="made">${T.tripMade.replace("{n}", String(state.trips))}</p>`;
+}
+
+/** The ranch: the herd and its honeydew with a Milk button (and what it brings now), then one more aphid. */
+function ranchBody(state: GameState): string {
+  const A = config.aphids, loot = milkLoot(state), cost = aphidCost(state), pct = Math.floor(state.dew * 100);
+  const gain = [`${fmt(loot.food)} food`, loot.jelly ? `${loot.jelly} jelly` : ""].filter(Boolean).join(" · ");
+  const herd = `<div class="trip-out ranch-herd ${state.dew >= 1 ? "home" : ""}"><i class="ic ic-ranch"></i><div class="txt"><b>${T.ranchHerd.replace("{n}", String(state.aphids)).replace("{max}", String(A.max))}</b>`
+    + `<small>${T.ranchFill.replace("{p}", String(pct))} · ${T.ranchMilkFor.replace("{loot}", gain)}</small><span class="track"><em style="width:${pct}%"></em></span></div>`
+    + `${btn("data-milk", T.ranchMilk, state.dew < A.minFill)}</div>`;
+  const more = cost === null ? row("ic ic-ranch", T.ranchBuy, T.ranchBuyDesc, note(T.ranchMax))
+    : row("ic ic-ranch", T.ranchBuy, T.ranchBuyDesc, btn("data-aphid", `${fmt(cost)} food`, state.food < cost));
+  return `<h2>${T.ranchTitle}</h2><p>${T.ranchIntro}</p>${herd}<div class="rows">${more}</div><p class="made">${T.ranchMade.replace("{n}", String(state.milkings))}</p>`;
 }
 
 function welcomeBody(state: GameState): string {

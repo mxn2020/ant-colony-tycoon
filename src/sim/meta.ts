@@ -149,6 +149,8 @@ export function applyOffline(state: GameState, now: number): void {
   const seconds = delta / 1000;
   // A trip goes on while the game is closed (the whole time, not the offline cap): the ants may be home already.
   if (state.trip && state.trip.left > 0) state.trip.left = Math.max(0, state.trip.left - seconds);
+  // The aphids fill with honeydew while the game is closed too.
+  if (state.aphids > 0) state.dew = Math.min(1, state.dew + seconds / config.aphids.fillSeconds);
   if (seconds >= config.economy.welcomeMinSeconds) {
     const capped = Math.min(seconds, offlineSeconds(state));
     state.offlineFood = foodPerSecond(state) * capped * offlineRate(state);

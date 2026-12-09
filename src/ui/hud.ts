@@ -7,6 +7,7 @@ import { fighterCount, forecast } from "../sim/raid";
 import { nextGoal } from "../sim/meta";
 import { ANT_TYPES, type AntType, type GameState } from "../sim/types";
 import { TRIPS } from "../sim/trips";
+import { ranchFull, ranchOpen } from "../sim/ranch";
 
 const T = config.texts;
 /** The three ants on the bar; every other type hatches from the Ants panel. */
@@ -20,7 +21,9 @@ export function mountHud(): void {
   const chip = (id: string, tip: string): string => `<button type="button" id="${id}" class="chip c-${id}" data-tip="${tip}"><i></i><b></b></button>`;
   top.innerHTML = [chip("food", T.tipFood), chip("rate", T.tipRate), chip("jelly", T.tipJelly), chip("pop", T.tipPop), chip("level", T.tipLevel),
     // The trip out: its clock, then "Unload!" once the ants are home (a tap opens the trips, or unloads).
-    `<button type="button" id="tripchip" class="chip c-trip" hidden><i></i><b></b></button>`].join("");
+    `<button type="button" id="tripchip" class="chip c-trip" hidden><i></i><b></b></button>`,
+    // The aphids: how full of honeydew, then "Milk!" once they are full (a tap opens the ranch, or milks).
+    `<button type="button" id="ranchchip" class="chip c-ranch" hidden><i></i><b></b></button>`].join("");
   bar.innerHTML = [
     ...BAR_ANTS.map((type) => `<button type="button" class="hatch h-${type}" data-hatch="${type}"><i class="ant-${type}"></i><span>${ANTS[type].name}</span><b id="cost-${type}"></b></button>`),
     `<button type="button" class="more" data-panel="ants"><i></i><span>${T.antsButton}</span></button>`,
@@ -55,6 +58,18 @@ function paintTrip(state: GameState): void {
   setText("#tripchip b", home ? T.tripUnload : `${Math.floor(trip.left / 60)}:${String(Math.floor(trip.left % 60)).padStart(2, "0")}`);
 }
 
+/** The ranch chip: hidden until the aphids arrive, then their honeydew, flashing "Milk!" when they are full. */
+function paintRanch(state: GameState): void {
+  const chip = document.querySelector("#ranchchip");
+  if (!(chip instanceof HTMLElement)) return;
+  chip.hidden = !ranchOpen(state) || state.aphids === 0;
+  if (chip.hidden) return;
+  const full = ranchFull(state);
+  chip.classList.toggle("full", full);
+  if (full) { chip.dataset.milk = ""; delete chip.dataset.panel; } else { chip.dataset.panel = "ranch"; delete chip.dataset.milk; }
+  setText("#ranchchip b", full ? `🍯 ${T.ranchReady}` : `🍯 ${Math.floor(state.dew * 100)}%`);
+}
+
 /** The forecast is a small simulation: worked out once a second, not every frame. */
 let forecastAt = -1e9, lastForecast = { win: true, soldiersMore: 0 };
 
@@ -74,6 +89,7 @@ export function paintHud(state: GameState): void {
   document.querySelector(".more")?.classList.toggle("new", ANT_TYPES.some((t) => !BAR_ANTS.includes(t) && ANTS[t].level <= state.colonyLevel && state.hatched[t] === 0));
   document.querySelector("#food")?.classList.toggle("flash", state.waste && state.activeMs > 60000);
   paintTrip(state);
+  paintRanch(state);
   setText("#goal", goalLine(state));
   setText("#hint", hintText(state));
   document.querySelector("#hint")?.toggleAttribute("hidden", hintText(state) === "");

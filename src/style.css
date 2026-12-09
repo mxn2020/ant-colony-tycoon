@@ -226,3 +226,12 @@ button.back { min-height: 38px; padding: 0 12px; font-size: 15px; font-weight: 8
 .trip-out .track { display: block; height: 8px; border-radius: 99px; background: #0001; border: 2px solid var(--ink); overflow: hidden; }
 .trip-out .track em { display: block; height: 100%; background: #7ed957; }
 .made { opacity: .7; font-size: 13px; text-align: center; }
+
+/* v7: the aphid ranch. */
+.c-ranch { pointer-events: auto; }
+.c-ranch i { background: #b6ec7a; }
+.c-ranch.full { background: #e6ffc8; animation: flash 0.6s infinite alternate; }
+.ic.ic-ranch { background-image: none; background-color: #e6ffc8; }
+.ic.ic-ranch::after { content: "🍯"; display: grid; place-items: center; height: 100%; font-size: 26px; }
+.ranch-herd button { flex: none; }
+.ranch-herd .track em { background: #b6ec7a; }

@@ -1,4 +1,5 @@
 import ants from "../../config/ants.json";
+import aphids from "../../config/aphids.json";
 import economy from "../../config/economy.json";
 import palette from "../../config/palette.json";
 import queen from "../../config/queen.json";
@@ -12,6 +13,7 @@ import treasures from "../../config/treasures.json";
 
 export const config = {
   ants,
+  aphids,
   economy,
   palette,
   queen,

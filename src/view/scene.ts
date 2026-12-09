@@ -1,4 +1,5 @@
 import { drawTrip } from "./trip";
+import { drawRanch } from "./ranch";
 import { config } from "../sim/config";
 import type { GameState } from "../sim/types";
 import { freeSideCell } from "../sim/query";
@@ -64,6 +65,7 @@ export function paintWorld(state: GameState, view: View): void {
   drawRooms(c, state, view);
   drawCrowd(c, state, view);
   drawTrip(c, state, view.time);
+  drawRanch(c, state, view.time);
   drawQueen(c, view);
   drawRaid(c, state, view);
   drawFx(c, view, dt);

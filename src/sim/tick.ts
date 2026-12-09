@@ -6,6 +6,7 @@ import { ANTS, config } from "./config";
 import { ANT_TYPES, type GameState } from "./types";
 import { emit } from "./events";
 import { stepTrip } from "./trips";
+import { stepRanch } from "./ranch";
 
 export function step(state: GameState, dt: number): void {
   state.nowMs += dt * 1000;
@@ -15,6 +16,7 @@ export function step(state: GameState, dt: number): void {
   feed(state, dt);
   scout(state, dt);
   stepTrip(state, dt);
+  stepRanch(state, dt);
   watchRaid(state, dt);
   refreshLevel(state);
   announce(state);

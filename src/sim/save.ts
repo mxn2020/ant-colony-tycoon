@@ -49,9 +49,10 @@ export function migrate(raw: Partial<GameState>): GameState | null {
   if (!Array.isArray(data.cells) || !Array.isArray(data.rooms)) {
     return null;
   }
-  // Fields added since the save version: a save from before them starts without a trip.
+  // Fields added since the save version: a save from before them starts without a trip and without aphids (they arrive when the ranch opens).
   const state = data as GameState;
   state.trip ??= null; state.trips ??= 0;
+  state.aphids ??= 0; state.dew ??= 0; state.milkings ??= 0;
   return state;
 }
 

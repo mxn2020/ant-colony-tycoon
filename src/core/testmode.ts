@@ -1,10 +1,10 @@
 import type { Store } from "../platform/types";
-import { ANTS } from "../sim/config";
+import { ANTS, config } from "../sim/config";
 import { storageCap } from "../sim/rules";
 import { ANT_TYPES, type GameState } from "../sim/types";
 
 /**
- * Test mode (`?unlock=all`): the colony at its top level with every ant type, every layer, trip and upgrade open, full stores and plenty of jelly, the tutorial
+ * Test mode (`?unlock=all`): the colony at its top level with every ant type, every layer, trip and upgrade open, a full aphid herd, full stores and plenty of jelly, the tutorial
  * done, and nothing kept: the save lives in memory, so a tester's visit never touches the player's real colony.
  */
 export const UNLOCK_ALL = typeof location !== "undefined" && new URLSearchParams(location.search).get("unlock") === "all";
@@ -22,6 +22,7 @@ export function unlockAll(state: GameState): void {
   for (const t of ANT_TYPES) state.ants[t] = Math.max(state.ants[t], t === "worker" ? 12 : 5);
   for (const t of ANT_TYPES) state.hatched[t] = Math.max(state.hatched[t], 1);
   state.jelly = 999;
+  state.aphids = config.aphids.max; state.dew = 1;
   state.food = storageCap(state);
   state.nextRaidAt = state.activeMs / 1000 + 600; // ten quiet minutes before the first raid
 }

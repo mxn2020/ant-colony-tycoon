@@ -2,6 +2,14 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v7 (9 Dec 2026)
+- New: the Aphid Ranch. At colony level 3 an aphid moves onto a tall stalk by the entrance, already full of honeydew, with a worker keeping watch. Each aphid's drop swells as it fills over 2 minutes, and glints once full.
+- Tap the aphids (or the 🍯 chip at the top, which flashes "Milk!") to milk them. They give food worth 12 seconds of your food rate per aphid. A full herd also gives royal jelly: 1 at 4 aphids, 2 at 8. You can milk early from the ranch card once they're a quarter full, but then there's no jelly.
+- Grow the herd to 8 aphids from the ranch card, for food. Its price is shown on the card.
+- Honeydew keeps building while the game is closed. Like a trip's load, milked food is never thrown away when the stores are full.
+- `?unlock=all` starts with a full herd of 8.
+- New videos: the herd fills up, is milked for food and jelly, and grows by one aphid.
+
 ## v6 (9 Dec 2026)
 - Foraging trips: send a crew out of the colony and they come home with a big load. You can see them file out of the entrance and across the grass, and come back in carrying it. Five destinations open as the colony grows: the Clover Patch (3 workers, 1 minute), the Picnic Blanket (workers and a soldier on watch), the Compost Heap (leafcutters), the Old Garden Shed (diggers bring home a treasure every time) and the Beehive Edge (scouts sneak back royal jelly, guarded by fighters).
 - Every trip shows its crew, how long it takes and exactly what it will bring before you send it. Loads grow with your colony's food rate. While the crew is away they don't gather or fight, so pick your moment between raids.
