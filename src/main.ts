@@ -17,10 +17,10 @@ import { hatchBlock, openBuild, toggleDig, tryBuild, tryHatch } from "./sim/acti
 import { forecast } from "./sim/raid";
 import { nextGoal } from "./sim/meta";
 import { mountIcons } from "./ui/icons";
-import { bootStage, installCrashGuard } from "./core/crash";
+import { bootStage, frameDone, installCrashGuard } from "./core/crash";
 import { memoryStore, unlockAll, UNLOCK_ALL } from "./core/testmode";
 
-const VERSION = "7.0.0";
+const VERSION = "7.1.0";
 installCrashGuard("ants", VERSION);
 
 const canvas = document.querySelector("#view");
@@ -79,6 +79,7 @@ function frame(now: number): void {
   document.body.classList.toggle("alarm", !!state.raid && !state.raid.outcome);
   paintPanel(state);
   paintGuide(state, view, performance.now() - lastInput);
+  frameDone();
   requestAnimationFrame(frame);
 }
 

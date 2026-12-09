@@ -2,6 +2,9 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v7.1 (9 Dec 2026)
+- Crash reports now also cover a game that never draws its first frame, or whose drawing stops for 6 seconds while it is on screen, with the stage reached, the device and the browser.
+
 ## v7 (9 Dec 2026)
 - New: the Aphid Ranch. At colony level 3 an aphid moves onto a tall stalk by the entrance, already full of honeydew, with a worker keeping watch. Each aphid's drop swells as it fills over 2 minutes, and glints once full.
 - Tap the aphids (or the 🍯 chip at the top, which flashes "Milk!") to milk them. They give food worth 12 seconds of your food rate per aphid. A full herd also gives royal jelly: 1 at 4 aphids, 2 at 8. You can milk early from the ranch card once they're a quarter full, but then there's no jelly.

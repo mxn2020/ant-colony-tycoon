@@ -1,6 +1,6 @@
 /**
- * Crash guard: uncaught errors, unhandled promise rejections, a lost WebGL context and a boot that never reaches the menu are reported with the boot stage
- * reached (html, assets, webgl, sdk, menu, play), the game, its version, the device (memory, pixel ratio, GPU, a short browser name) and the stack.
+ * Crash guard: uncaught errors, unhandled promise rejections, a lost WebGL context, a boot that never reaches the menu, a missing first frame and a
+ * render loop that stops are reported with the boot stage reached (html, assets, webgl, sdk, menu, play), the game, its version, the device (memory, pixel ratio, GPU, a short browser name) and the stack.
  * Reports go to the admin analytics only in the test build (`__CRASH_URL__`); the CrazyGames package logs them to the console and sends nothing.
  * Errors are never swallowed (the browser still logs them). A crash before the menu, a stall or a lost context shows a full "Retry" card;
  * a later error shows a small Retry banner at the top that the player can dismiss.
@@ -11,10 +11,35 @@ export type BootStage = "html" | "assets" | "webgl" | "sdk" | "menu" | "play";
 const FATAL_BEFORE: BootStage[] = ["html", "assets", "webgl", "sdk"];
 const STALL_MS = 25000, MAX_REPORTS = 5, PROPS_MAX = 500;
 
-let game = "game", version = "0", stage: BootStage = "html", reports = 0, shown: HTMLElement | null = null, gpuName: string | null = null;
+let game = "game", version = "0", stage: BootStage = "html", reports = 0, shown: HTMLElement | null = null, gpuName: string | null = null, lostOnce = false;
 
 /** Marks how far the boot got (kept for the next report). */
 export function bootStage(s: BootStage): void { stage = s; }
+
+/** First frame and render stalls: the game calls `frameDone` once per drawn frame. */
+const FIRST_FRAME_MS = 10000, STALL_FRAME_MS = 6000;
+let frames = 0, lastFrame = 0, stalled = false;
+
+/** The game drew a frame (call once per frame from its loop). */
+export function frameDone(): void {
+  frames++; lastFrame = performance.now(); stalled = false;
+}
+
+/**
+ * Once the game is up (menu or play) and the page is in view: no first frame within 10 s, or no frame for 6 s, is reported once per stall
+ * (with the stage reached). A hidden page draws nothing and is not counted.
+ */
+function watchFrames(): void {
+  let since = 0;
+  setInterval(() => {
+    if (document.visibilityState !== "visible" || (stage !== "menu" && stage !== "play")) { since = 0; return; }
+    const now = performance.now();
+    if (!since) since = now;
+    if (stalled) return;
+    if (frames === 0 && now - since > FIRST_FRAME_MS) { stalled = true; report("first_frame", `no frame ${Math.round((now - since) / 1000)} s after the ${stage}`); }
+    else if (frames > 0 && now - Math.max(lastFrame, since) > STALL_FRAME_MS) { stalled = true; report("render_stall", `no frame for ${Math.round((now - lastFrame) / 1000)} s at ${stage}`); }
+  }, 1000);
+}
 
 /** Installs the handlers; call first thing in main. A boot still short of the menu after 25 s is reported as a stall. */
 export function installCrashGuard(id: string, v: string): void {
@@ -25,6 +50,7 @@ export function installCrashGuard(id: string, v: string): void {
   });
   addEventListener("unhandledrejection", (e) => crash("unhandled", e.reason));
   setTimeout(() => { if (FATAL_BEFORE.includes(stage)) crash("stall", `boot stopped at ${stage}`); }, STALL_MS);
+  watchFrames();
 }
 
 /** Watches a WebGL canvas: a lost context is reported and offers a reload (the scene cannot be rebuilt in place). */
@@ -44,6 +70,7 @@ export function report(kind: string, err: unknown): void {
 }
 
 function send(kind: string, err: unknown): void {
+  if (kind === "webgl_lost") lostOnce = true;
   const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err ?? "");
   const stack = err instanceof Error && err.stack ? compactStack(err.stack) : "";
   const props: Record<string, string | number> = {
@@ -64,8 +91,18 @@ function compactStack(stack: string): string {
   return stack.split("\n").slice(1, 8).map((l) => l.trim().replace(/^at\s+/, "").replace(/\(?(?:https?:\/\/[^/]+)?\/(?:[^/\s)]*\/)*([^/\s)]+)\)?$/, "@$1").replace(/\s+@/, "@")).join(" < ");
 }
 
+/** Notes the GPU from the game's own context, so a report never has to open a probe context of its own. */
+export function noteGpu(gl: WebGLRenderingContext | WebGL2RenderingContext): void {
+  try {
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    gpuName = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  } catch { /* the name is only for the report */ }
+}
+
 function gpu(): string {
   if (gpuName !== null) return gpuName;
+  // After a lost context the browser may be resetting the GPU: no probe context then (it could make things worse), and none is needed to say so.
+  if (lostOnce) return "lost";
   gpuName = "none";
   try {
     const gl = document.createElement("canvas").getContext("webgl");
