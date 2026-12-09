@@ -32,7 +32,7 @@ export interface AntSpec {
   name: string; level: number; desc: string; color: string; size: number;
   hatchBase: number; hatchGrowth: number; hatchSeconds: number;
   health: number; attack: number;
-  food?: number; dig?: number; nurse?: number; farmBoost?: number; jellyEvery?: number;
+  food?: number; dig?: number; nurse?: number; farmBoost?: number; farmBoostMax?: number; jellyEvery?: number;
   fighter?: boolean; splash?: boolean; flyer?: boolean;
 }
 export const ANTS = ants as Record<import("./types").AntType, AntSpec>;

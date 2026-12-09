@@ -12,7 +12,8 @@
     "growth": 1.6,
     "maxLevel": 5,
     "storage": 200,
-    "desc": "Holds food. Without enough storage, food is wasted."
+    "desc": "Holds food. Without enough storage, food is wasted.",
+    "countGrowth": 1.3
   },
   "farm": {
     "label": "Fungus farm",
@@ -20,7 +21,8 @@
     "growth": 2,
     "maxLevel": 5,
     "foodPerSecond": 1.5,
-    "desc": "Grows fungus: steady food every second, more with leafcutters."
+    "desc": "Grows fungus: steady food every second, more with leafcutters.",
+    "countGrowth": 1.45
   },
   "dorm": {
     "label": "Dormitory",
@@ -37,7 +39,8 @@
     "maxLevel": 4,
     "housing": 4,
     "attack": 0.05,
-    "desc": "Homes for 4 more fighters per level, and they hit 5% harder."
+    "desc": "Homes for 4 more fighters per level, and they hit 5% harder.",
+    "countGrowth": 1.5
   },
   "vault": {
     "label": "Treasure vault",

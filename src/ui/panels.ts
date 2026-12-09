@@ -147,7 +147,7 @@ function raidBody(state: GameState): string {
   if (raid.outcome === "win") {
     return `<h2>${T.raidWinTitle}</h2><div class="result win"><i class="ic big-win"></i><p>${T.won.replace("{food}", fmt(raid.food)).replace("{jelly}", fmt(raid.jelly))}</p></div><div class="rows">${btn("data-close-raid", T.close, false)}</div>`;
   }
-  return `<h2>${T.raidLoseTitle}</h2><div class="result lose"><i class="ic big-lose"></i><p>${T.stolen.replace("{n}", fmt(raid.stolen))}</p><p class="tip">${raid.tip}</p></div><div class="rows">${btn("data-close-raid", T.close, false)}</div>`;
+  return `<h2>${T.raidLoseTitle}</h2><div class="result lose"><i class="ic big-lose"></i><p>${T.stolen.replace("{n}", fmt(raid.stolen))}</p>${raid.fallen ? `<p>${T.fallen.replace("{n}", String(raid.fallen))}</p>` : ""}${raid.trampled ? `<p>${T.trampled.replace("{n}", String(raid.trampled))}</p>` : ""}<p class="tip">${raid.tip}</p></div><div class="rows">${btn("data-close-raid", T.close, false)}</div>`;
 }
 
 /** Mm:ss for a trip's clock. */

@@ -62,6 +62,8 @@ export interface Raid {
   food: number;
   /** Food the raiders carried off on a loss. */
   stolen: number;
+  /** On a loss: fighters that fell, and fungus farms trampled. */
+  fallen?: number; trampled?: number;
   /** What to do better next time, shown on a loss. */
   tip: string;
 }

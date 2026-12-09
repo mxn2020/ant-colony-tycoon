@@ -1,7 +1,7 @@
 import { emit } from "./events";
 import { config } from "./config";
 import { bump, toast } from "./meta";
-import { attackBonus, callCooldown } from "./rules";
+import { attackBonus, callCooldown, foodPerSecond } from "./rules";
 import { ANT_TYPES, type AntType, type Enemy, type EnemyKind, type GameState, type Raid } from "./types";
 
 type Spec = { name: string; health: number; attack: number; flying: boolean; level: number; armor: number; swarm?: number };
@@ -21,19 +21,21 @@ export function nextRaiders(state: GameState): Enemy[] {
   const won = state.stats.raidsWon;
   const open = KINDS.filter((k) => R[k].level <= state.colonyLevel);
   const lead = open[open.length - 1] ?? "spider";
-  const count = won === 0 ? 2 : won === 1 ? 3 : Math.round(3 + won * 1.2);
+  const count = won === 0 ? 2 : won === 1 ? 3 : Math.round(3 + won * config.economy.raidGrowth.perWin);
   const list: Enemy[] = [];
   for (let i = 0; i < count; i++) {
     const kind = i % 2 === 0 ? lead : open[(i >> 1) % open.length] ?? "spider";
-    for (let k = 0; k < (R[kind].swarm ?? 1); k++) list.push(enemy(kind));
+    for (let k = 0; k < (R[kind].swarm ?? 1); k++) list.push(enemy(kind, state.colonyLevel));
   }
-  if (state.colonyLevel >= 6 && (won + 1) % 5 === 0) list.push(enemy("boss"));
+  if (state.colonyLevel >= 6 && (won + 1) % 5 === 0) list.push(enemy("boss", state.colonyLevel));
   return list;
 }
 
-function enemy(kind: EnemyKind): Enemy {
-  const s = R[kind];
-  return { kind, name: s.name, hp: s.health, maxHp: s.health, attack: s.attack, flying: s.flying, armor: s.armor, boss: kind === "boss" };
+/** A raider, tougher at each colony level: a bigger colony draws bigger hunters, so soldiers alone stop being enough. */
+function enemy(kind: EnemyKind, level: number): Enemy {
+  const s = R[kind], g = config.economy.raidGrowth, up = Math.max(0, level - 1);
+  const hp = Math.round(s.health * (1 + g.health * up));
+  return { kind, name: s.name, hp, maxHp: hp, attack: s.attack * (1 + g.attack * up), flying: s.flying, armor: s.armor, boss: kind === "boss" };
 }
 
 export function guardHealth(state: GameState): number {
@@ -153,7 +155,7 @@ function finishRaid(state: GameState, win: boolean): void {
   const now = state.activeMs / 1000;
   if (win) {
     raid.outcome = "win";
-    raid.food = 20 + state.stats.raidsWon * 15;
+    raid.food = Math.round(20 + state.stats.raidsWon * 15 + foodPerSecond(state) * config.economy.raidWinSeconds);
     raid.jelly = raid.enemies.some((e) => e.boss) ? 25 : Math.min(10, 3 + state.stats.raidsWon);
     state.food += raid.food;
     state.jelly += raid.jelly;
@@ -165,10 +167,15 @@ function finishRaid(state: GameState, win: boolean): void {
     state.nextRaidAt = now + config.economy.raidEverySeconds;
   } else {
     raid.outcome = "lose";
-    raid.stolen = state.food * config.economy.lossFood;
+    // A loss hurts: food (at least a minute and a half of income), a third of the fighters, and the fungus farms trampled for a while.
+    const L = config.economy.raidLoss;
+    raid.stolen = Math.min(state.food, Math.max(state.food * config.economy.lossFood, foodPerSecond(state) * L.seconds));
     state.food -= raid.stolen;
-    const room = state.rooms[0];
-    if (room) room.damagedUntil = state.activeMs + config.economy.damageSeconds * 1000;
+    raid.fallen = 0;
+    for (const t of FIGHTERS) { const n = Math.floor(state.ants[t] * L.fighters); state.ants[t] -= n; raid.fallen += n; }
+    const farms = state.rooms.filter((r) => r.type === "farm").slice(0, L.farms);
+    for (const room of farms.length ? farms : state.rooms.slice(0, 1)) room.damagedUntil = state.activeMs + config.economy.damageSeconds * 1000;
+    raid.trampled = farms.length;
     raid.tip = tipFor(state, raid);
     toast(state, config.texts.lose);
     emit({ k: "lost" });

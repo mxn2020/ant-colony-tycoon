@@ -75,7 +75,8 @@ export function foodPerSecond(state: GameState): number {
   const workers = state.ants.worker, onTrail = Math.min(workers, state.trails * eco.trailSize);
   const workerFood = (onTrail + (workers - onTrail) * eco.trailExtra) * (ANTS.worker.food ?? 0);
   const leafFood = state.ants.leafcutter * (ANTS.leafcutter.food ?? 0);
-  const farmBoost = 1 + state.ants.leafcutter * (ANTS.leafcutter.farmBoost ?? 0);
+  // Leafcutters feed every farm, up to double: uncapped, leafcutters × farms grew quadratically and outran every price.
+  const farmBoost = 1 + Math.min(ANTS.leafcutter.farmBoostMax ?? Infinity, state.ants.leafcutter * (ANTS.leafcutter.farmBoost ?? 0));
   let farms = 0;
   for (const room of state.rooms) {
     if (room.type === "farm" && room.damagedUntil <= state.activeMs) {
@@ -119,7 +120,10 @@ export function roomCost(state: GameState, type: RoomType, room: Room | null): n
     const count = state.rooms.filter((item) => item.type === "nursery").length;
     return spec.base * spec.growth ** Math.max(0, count - 1);
   }
-  return spec.base;
+  // Every further farm, store or barracks costs more than the last (`countGrowth`): at one flat price, a colony could fill
+  // every side tunnel with farms and food ran away from every other price in the game.
+  const count = state.rooms.filter((item) => item.type === type).length;
+  return spec.base * ("countGrowth" in spec ? spec.countGrowth : 1) ** count;
 }
 
 export function queenCost(id: QueenId, level: number): number | null {

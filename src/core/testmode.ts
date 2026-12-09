@@ -7,7 +7,10 @@ import { ANT_TYPES, type GameState } from "../sim/types";
  * Test mode (`?unlock=all`): the colony at its top level with every ant type, every layer, trip and upgrade open, a full aphid herd, full stores and plenty of jelly, the tutorial
  * done, and nothing kept: the save lives in memory, so a tester's visit never touches the player's real colony.
  */
-export const UNLOCK_ALL = typeof location !== "undefined" && new URLSearchParams(location.search).get("unlock") === "all";
+declare const __TESTERS__: boolean;
+/** Compiled out of the CrazyGames package (vite.config.ts); outside Vite (tools/playbot) the constant is simply absent. */
+const testers = typeof __TESTERS__ === "undefined" || __TESTERS__;
+export const UNLOCK_ALL = testers && typeof location !== "undefined" && new URLSearchParams(location.search).get("unlock") === "all";
 
 /** A store that forgets everything when the page closes. */
 export function memoryStore(): Store {

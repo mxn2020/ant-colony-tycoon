@@ -20,7 +20,7 @@ import { mountIcons } from "./ui/icons";
 import { bootStage, frameDone, installCrashGuard } from "./core/crash";
 import { memoryStore, unlockAll, UNLOCK_ALL } from "./core/testmode";
 
-const VERSION = "7.2.0";
+const VERSION = "8.0.0";
 installCrashGuard("ants", VERSION);
 
 const canvas = document.querySelector("#view");

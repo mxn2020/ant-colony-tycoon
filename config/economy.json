@@ -86,5 +86,18 @@
   "retrySeconds": 180,
   "guardSoldiers": 3,
   "eggsPerNursery": 2,
-  "raidSeconds": 45
+  "raidSeconds": 45,
+  "raidGrowth": {
+    "_": "Raids outgrow soldiers alone: raiders per raid won, and each raider's health and attack per colony level above 1.",
+    "perWin": 1.5,
+    "health": 0.8,
+    "attack": 0.6
+  },
+  "raidLoss": {
+    "_": "A lost raid: food stolen (the larger of the share of the stores and these seconds of income), the share of fighters that fall, and how many fungus farms are trampled for damageSeconds.",
+    "seconds": 90,
+    "fighters": 0.34,
+    "farms": 2
+  },
+  "raidWinSeconds": 30
 }

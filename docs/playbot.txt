@@ -1,0 +1,13 @@
+# Play-bot runs (npx tsx tools/playbot.ts 60 [...])
+
+## attentive
+  0:32 colony level 2  food/s 3.8
+  1:00 colony level 3  food/s 5.4
+  5:33 colony level 4  food/s 67.0
+ 10:38 colony level 5  food/s 210.8
+ 20:44 colony level 6  food/s 509.7
+ 25:51 colony level 8  food/s 581.7
+60 min : level 8, raids 11, lost 0, food stolen 0, food/s 737.5, ants 186
+
+## lazy (ignores the forecast)
+60 min (lazy): level 3, raids 19, lost 19, food stolen 285298, food/s 378.5, ants 136

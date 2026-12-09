@@ -2,6 +2,13 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v8 (9 Dec 2026)
+- A fair economy, because food ran away from everything: a fungus farm used to cost the same however many you had, so a colony could fill every tunnel with farms and earn 400 food a second after five minutes. Each further farm now costs more than the last (stores and barracks too), and leafcutters boost farms by 4% each, up to double. Food still grows fast, but saving for fighters, barracks and the queen is a real choice again.
+- Raids are a threat: raiders get tougher at every colony level and more come with each raid you win, so you need barracks, the right ants and the queen's upgrades, not only more soldiers.
+- Losing hurts: a lost raid steals at least a minute and a half of your income, a third of your fighters fall, and up to two fungus farms are trampled for two minutes. The raid card says exactly what was lost. Winning pays 30 seconds of your income.
+- The forecast before every raid still tells you whether your fighters will hold, so you can always prepare.
+- The CrazyGames package no longer contains the `?unlock=all` tester switch.
+
 ## v7.2 (9 Dec 2026)
 - Phone layout. The title is its own screen with one big Play; the colony and its buttons wait hidden behind it.
 - One row on top: food (with its rate under it), jelly, ants and level, and ☰ at the top right. The trip and aphid chips join on a second row when they matter, and the goal line and hints always sit below.

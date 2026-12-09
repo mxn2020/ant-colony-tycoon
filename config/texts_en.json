@@ -121,5 +121,7 @@
   "menuQueen": "Queen",
   "menuBook": "Colony book",
   "menuQuests": "Quests",
-  "menuSettings": "Settings"
+  "menuSettings": "Settings",
+  "fallen": "{n} fighters fell",
+  "trampled": "{n} fungus farms trampled: no food from them for 2 minutes"
 }
