@@ -14,7 +14,7 @@ export default defineConfig({
   base: "./",
   plugins: cg ? [cgPage] : [],
   // Crash reports go to the admin analytics from the test build only; the CrazyGames package sends nothing anywhere.
-  define: { __CRASH_URL__: JSON.stringify(test ? "https://geenius.fun/_e" : "") },
+  define: { __CRASH_URL__: JSON.stringify(test ? "https://geenius.fun/_e" : ""), __TESTERS__: JSON.stringify(test || !cg) },
   build: { target: "es2022", chunkSizeWarningLimit: 900, outDir: test ? "dist-test" : cg ? "dist-cg" : "dist" },
   resolve: { alias: { "#platform": path(`./src/platform/${cg ? "cg" : "hub"}.ts`), ...(cg ? {} : { "@geenius/shell": path("../geenius-hub/shell/hub.js") }) } },
 });
