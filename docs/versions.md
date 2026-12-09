@@ -2,6 +2,9 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v5.1 (9 Dec 2026)
+- Crash reports: errors and a start-up that stalls are reported with the start-up stage reached, the device and the browser, and a friendly Retry is shown instead of a frozen screen; the test build sends them to the admin analytics (the CrazyGames package sends nothing).
+
 ## v5 (9 Dec 2026)
 - Fixed: the panels could not be used. The title screen's style covered every panel, so Build, Queen, Book, Quests, Settings and the raid result ignored taps. Every panel works now.
 - Five new ants, one opening at each colony level from 2 to 6: Nurse Ants hatch eggs faster, Leafcutters bring lots of food and feed the fungus farms, Fire Ants spray every raider at once, Bullet Ants break armor, and Winged Scouts hit wasps fully and bring home royal jelly. Each one is announced when it opens, and the goal line says which ant comes next.

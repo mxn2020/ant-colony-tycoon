@@ -17,13 +17,19 @@ import { hatchBlock, openBuild, toggleDig, tryBuild, tryHatch } from "./sim/acti
 import { forecast } from "./sim/raid";
 import { nextGoal } from "./sim/meta";
 import { mountIcons } from "./ui/icons";
+import { bootStage, installCrashGuard } from "./core/crash";
+
+const VERSION = "5.1.0";
+installCrashGuard("ants", VERSION);
 
 const canvas = document.querySelector("#view");
 if (!(canvas instanceof HTMLCanvasElement)) {
   throw new Error("Missing view");
 }
 
-await platform.init("5.0.0"); // the save may live in the player's account, so nothing starts before the site is ready
+bootStage("sdk");
+await platform.init(VERSION); // the save may live in the player's account, so nothing starts before the site is ready
+bootStage("assets");
 useStore(platform.store());
 // The site pauses on a hidden tab or its own overlay: the colony stops and the audio holds until resume.
 let held = false;
@@ -41,7 +47,8 @@ bindInput(state, view, () => saveGame(state));
 /** When the player last did something: the ghost hand waits a moment before it helps. */
 let lastInput = performance.now();
 for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => { lastInput = performance.now(); });
-titleScreen(() => { unlock(state); lastInput = performance.now(); });
+titleScreen(() => { unlock(state); lastInput = performance.now(); bootStage("play"); });
+bootStage("menu");
 let last = performance.now();
 let acc = 0;
 let savedAt = 0;
