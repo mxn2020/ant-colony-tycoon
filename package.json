@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "build:cg": "tsc --noEmit && BUILD_TARGET=cg vite build",
-    "deploy:test": "tsc --noEmit && BUILD_TARGET=cg TEST_BUILD=1 vite build && printf '/*\\n  X-Robots-Tag: noindex\\n' > dist-test/_headers && node tools/share-package.mjs && npx -y wrangler@4 deploy -c wrangler.test.jsonc"
+    "deploy": "tsc --noEmit && vite build && npx -y wrangler@4 deploy"
   },
   "devDependencies": {
     "typescript": "^5.6.3",
