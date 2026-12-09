@@ -6,6 +6,7 @@ import { hatchBlock } from "../sim/actions";
 import { fighterCount, forecast } from "../sim/raid";
 import { nextGoal } from "../sim/meta";
 import { ANT_TYPES, type AntType, type GameState } from "../sim/types";
+import { TRIPS } from "../sim/trips";
 
 const T = config.texts;
 /** The three ants on the bar; every other type hatches from the Ants panel. */
@@ -17,12 +18,15 @@ export function mountHud(): void {
   if (!top || !bar) return;
   // Each number explains itself when tapped.
   const chip = (id: string, tip: string): string => `<button type="button" id="${id}" class="chip c-${id}" data-tip="${tip}"><i></i><b></b></button>`;
-  top.innerHTML = [chip("food", T.tipFood), chip("rate", T.tipRate), chip("jelly", T.tipJelly), chip("pop", T.tipPop), chip("level", T.tipLevel)].join("");
+  top.innerHTML = [chip("food", T.tipFood), chip("rate", T.tipRate), chip("jelly", T.tipJelly), chip("pop", T.tipPop), chip("level", T.tipLevel),
+    // The trip out: its clock, then "Unload!" once the ants are home (a tap opens the trips, or unloads).
+    `<button type="button" id="tripchip" class="chip c-trip" hidden><i></i><b></b></button>`].join("");
   bar.innerHTML = [
     ...BAR_ANTS.map((type) => `<button type="button" class="hatch h-${type}" data-hatch="${type}"><i class="ant-${type}"></i><span>${ANTS[type].name}</span><b id="cost-${type}"></b></button>`),
     `<button type="button" class="more" data-panel="ants"><i></i><span>${T.antsButton}</span></button>`,
     `<button type="button" data-build-here><i class="room-store"></i><span>Build</span></button>`,
     `<button type="button" data-panel="queen"><i class="ant-queen"></i><span>Queen</span></button>`,
+    `<button type="button" data-panel="trips" class="trips" hidden><i class="ic-trip"></i><span>${T.tripsButton}</span></button>`,
     `<button type="button" data-panel="book"><i class="ic-book"></i><span>Book</span></button>`,
     `<button type="button" data-panel="quests"><i class="ic-quests"></i><span>Quests</span></button>`,
     `<button type="button" data-panel="settings"><i class="ic-settings"></i><span>Menu</span></button>`,
@@ -33,6 +37,22 @@ export function mountHud(): void {
     <div class="rh-bars"><div class="rh-bar foe"><i></i><span>${T.raidFoes}</span></div><div class="rh-bar ours"><i></i><span>${T.raidOurs}</span></div></div>
     <div class="rh-acts"><button type="button" data-call><i class="ic-call"></i><span>${T.call}</span><em></em></button><button type="button" data-trap><i class="ic-trap"></i><span>${T.trap}</span><em></em></button></div>`;
   document.body.append(raid);
+}
+
+/** The trips button opens with the first destination; the chip shows the trip out, and turns into Unload when it is home. */
+function paintTrip(state: GameState): void {
+  const open = TRIPS.some((s) => s.level <= state.colonyLevel);
+  document.querySelector(".trips")?.toggleAttribute("hidden", !open);
+  document.querySelector(".trips")?.classList.toggle("new", open && state.trips === 0 && !state.trip);
+  const chip = document.querySelector("#tripchip");
+  if (!(chip instanceof HTMLElement)) return;
+  const trip = state.trip;
+  chip.hidden = !trip;
+  if (!trip) return;
+  const home = trip.left <= 0;
+  chip.classList.toggle("home", home);
+  if (home) { chip.dataset.unload = ""; delete chip.dataset.panel; } else { chip.dataset.panel = "trips"; delete chip.dataset.unload; }
+  setText("#tripchip b", home ? T.tripUnload : `${Math.floor(trip.left / 60)}:${String(Math.floor(trip.left % 60)).padStart(2, "0")}`);
 }
 
 /** The forecast is a small simulation: worked out once a second, not every frame. */
@@ -53,6 +73,7 @@ export function paintHud(state: GameState): void {
   // A dot on the Ants button while a type the colony has opened was never hatched.
   document.querySelector(".more")?.classList.toggle("new", ANT_TYPES.some((t) => !BAR_ANTS.includes(t) && ANTS[t].level <= state.colonyLevel && state.hatched[t] === 0));
   document.querySelector("#food")?.classList.toggle("flash", state.waste && state.activeMs > 60000);
+  paintTrip(state);
   setText("#goal", goalLine(state));
   setText("#hint", hintText(state));
   document.querySelector("#hint")?.toggleAttribute("hidden", hintText(state) === "");

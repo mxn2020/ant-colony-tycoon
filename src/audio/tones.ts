@@ -109,6 +109,9 @@ export function react(e: ColonyEvent): void {
     case "call": play("call"); break;
     case "unlock": play("unlock"); break;
     case "jelly": play("jelly"); break;
+    case "tripOut": play("build", 0.7, 1.15); break;
+    case "tripHome": play("quest"); break;
+    case "tripLoot": play("treasure"); break;
   }
 }
 

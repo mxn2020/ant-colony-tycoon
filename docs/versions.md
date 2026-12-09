@@ -2,6 +2,13 @@
 
 Newest first. Each version has a picture in `docs/timeline/` and a git tag of the same name.
 
+## v6 (9 Dec 2026)
+- Foraging trips: send a crew out of the colony and they come home with a big load. You can see them file out of the entrance and across the grass, and come back in carrying it. Five destinations open as the colony grows: the Clover Patch (3 workers, 1 minute), the Picnic Blanket (workers and a soldier on watch), the Compost Heap (leafcutters), the Old Garden Shed (diggers bring home a treasure every time) and the Beehive Edge (scouts sneak back royal jelly, guarded by fighters).
+- Every trip shows its crew, how long it takes and exactly what it will bring before you send it. Loads grow with your colony's food rate. While the crew is away they don't gather or fight, so pick your moment between raids.
+- A trip chip at the top counts down. When the crew is home it flashes "Unload!", and one tap unloads the trip with a burst. Trips keep going while the game is closed.
+- Food brought in from outside (a trip's load, or the food gathered while you were away) is never thrown away, even when the stores are full. Only the workers stop at the stores' size.
+- Every panel has a Back button in its top-left corner. Testers can open `?unlock=all` to get the colony at its top level with every ant, layer and trip. That mode keeps nothing, so a player's real colony is never touched.
+
 ## v5.1 (9 Dec 2026)
 - Crash reports: errors and a start-up that stalls are reported with the start-up stage reached, the device and the browser, and a friendly Retry is shown instead of a frozen screen; the test build sends them to the admin analytics (the CrazyGames package sends nothing).
 

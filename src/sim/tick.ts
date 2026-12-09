@@ -5,6 +5,7 @@ import { digPower, foodPerSecond, storageCap } from "./rules";
 import { ANTS, config } from "./config";
 import { ANT_TYPES, type GameState } from "./types";
 import { emit } from "./events";
+import { stepTrip } from "./trips";
 
 export function step(state: GameState, dt: number): void {
   state.nowMs += dt * 1000;
@@ -13,6 +14,7 @@ export function step(state: GameState, dt: number): void {
   grow(state, dt);
   feed(state, dt);
   scout(state, dt);
+  stepTrip(state, dt);
   watchRaid(state, dt);
   refreshLevel(state);
   announce(state);
@@ -74,19 +76,17 @@ function announce(state: GameState): void {
   state.announced = state.colonyLevel;
 }
 
+/**
+ * The workers' food fills the stores up to their size and no further (the rest is wasted, and the food chip flashes). Food brought in from outside (a foraging
+ * trip's load, the food gathered while away) may pile up above it: it is never thrown away.
+ */
 function feed(state: GameState, dt: number): void {
-  const gain = foodPerSecond(state) * dt;
+  const cap = storageCap(state), room = Math.max(0, cap - state.food), gain = Math.min(room, foodPerSecond(state) * dt);
   state.food += gain;
   if (gain > 0) {
     bump(state, "earn", gain);
   }
-  const cap = storageCap(state);
-  if (state.food > cap) {
-    state.food = cap;
-    state.waste = true;
-  } else {
-    state.waste = false;
-  }
+  state.waste = state.food >= cap - 1e-9 && foodPerSecond(state) > 0;
 }
 
 function watchRaid(state: GameState, dt: number): void {

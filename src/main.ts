@@ -18,8 +18,9 @@ import { forecast } from "./sim/raid";
 import { nextGoal } from "./sim/meta";
 import { mountIcons } from "./ui/icons";
 import { bootStage, installCrashGuard } from "./core/crash";
+import { memoryStore, unlockAll, UNLOCK_ALL } from "./core/testmode";
 
-const VERSION = "5.1.0";
+const VERSION = "6.0.0";
 installCrashGuard("ants", VERSION);
 
 const canvas = document.querySelector("#view");
@@ -30,13 +31,14 @@ if (!(canvas instanceof HTMLCanvasElement)) {
 bootStage("sdk");
 await platform.init(VERSION); // the save may live in the player's account, so nothing starts before the site is ready
 bootStage("assets");
-useStore(platform.store());
+useStore(UNLOCK_ALL ? memoryStore() : platform.store());
 // The site pauses on a hidden tab or its own overlay: the colony stops and the audio holds until resume.
 let held = false;
 platform.onPause(() => { held = true; saveGame(state); suspend(); }, () => { held = false; last = performance.now(); unlock(state); });
 
 const ads = nullAds();
 const state = loadGame(Date.now());
+if (UNLOCK_ALL) unlockAll(state);
 const view = makeView(canvas);
 // The site's own sound switch: it can only silence the game, never turn on what the player switched off.
 platform.onMute((off) => { if (off) { state.mute = true; suspend(); } });

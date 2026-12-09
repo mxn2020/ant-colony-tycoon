@@ -3,6 +3,7 @@ import { fmt } from "../sim/format";
 import { roomAt } from "../sim/query";
 import { hatchBlock } from "../sim/actions";
 import { hatchCost, mandibleCost, queenCost, roomCost, trailCost } from "../sim/rules";
+import { TRIPS, crew, tripBlock, tripReward } from "../sim/trips";
 import { ANT_TYPES, type EnemyKind, type GameState, type RoomType } from "../sim/types";
 
 const T = config.texts;
@@ -32,8 +33,9 @@ function card(html: string, panel: string): string {
   const end = html.indexOf("</h2>");
   const title = end < 0 ? "" : html.slice(0, end + 5);
   const rest = end < 0 ? html : html.slice(end + 5);
-  const x = panel !== "raid" && panel !== "welcome" ? `<button type="button" class="x" data-close aria-label="Close">&times;</button>` : "";
-  return `<div class="card p-${panel}"><div class="head">${title}${x}</div><div class="content">${rest.replaceAll(/<h2>/g, `<h2 class="sub">`)}</div></div>`;
+  // Back sits in the same top-left place on every panel that can be closed.
+  const back = panel !== "raid" && panel !== "welcome" ? `<button type="button" class="back" data-close aria-label="Back">&lsaquo; Back</button>` : "";
+  return `<div class="card p-${panel}"><div class="head">${back}${title}</div><div class="content">${rest.replaceAll(/<h2>/g, `<h2 class="sub">`)}</div></div>`;
 }
 
 function body(state: GameState): string {
@@ -46,6 +48,7 @@ function body(state: GameState): string {
     case "settings": return settingsBody(state);
     case "raid": return state.raid ? raidBody(state) : "";
     case "welcome": return welcomeBody(state);
+    case "trips": return tripsBody(state);
     default: return "";
   }
 }
@@ -140,6 +143,26 @@ function raidBody(state: GameState): string {
     return `<h2>${T.raidWinTitle}</h2><div class="result win"><i class="ic big-win"></i><p>${T.won.replace("{food}", fmt(raid.food)).replace("{jelly}", fmt(raid.jelly))}</p></div><div class="rows">${btn("data-close-raid", T.close, false)}</div>`;
   }
   return `<h2>${T.raidLoseTitle}</h2><div class="result lose"><i class="ic big-lose"></i><p>${T.stolen.replace("{n}", fmt(raid.stolen))}</p><p class="tip">${raid.tip}</p></div><div class="rows">${btn("data-close-raid", T.close, false)}</div>`;
+}
+
+/** Mm:ss for a trip's clock. */
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.ceil(s % 60) === 60 ? 0 : Math.ceil(s % 60)).padStart(2, "0")}`;
+/** What a trip brings, as a line: food, jelly, a treasure. */
+const loot = (r: { food: number; jelly: number; treasure: string | null }) => [`${fmt(r.food)} food`, r.jelly ? `${r.jelly} jelly` : "", r.treasure ? r.treasure : ""].filter(Boolean).join(" · ");
+
+/** The trips: the one out (or home, to unload) on top, then every destination with its crew, time and load. */
+function tripsBody(state: GameState): string {
+  const out = state.trip, spec = out ? TRIPS.find((s) => s.id === out.id) : null;
+  const head = out && spec
+    ? `<div class="trip-out ${out.left > 0 ? "" : "home"}"><i class="ic ic-trip"></i><div class="txt"><b>${out.left > 0 ? T.tripOutTitle : T.tripHome.split("!")[0] + "!"}</b><small>${spec.name} · ${loot(out)}</small>${out.left > 0 ? `<span class="track"><em style="width:${Math.round((1 - out.left / out.total) * 100)}%"></em></span>` : ""}</div>${out.left > 0 ? note(clock(out.left)) : btn("data-unload", T.tripUnload, false)}</div>`
+    : "";
+  const rows = TRIPS.map((s) => {
+    if (state.colonyLevel < s.level) return row("ic ic-trip locked", s.name, s.desc, note(T.tripLocked.replace("{n}", String(s.level))), "locked");
+    const why = tripBlock(state, s);
+    const desc = `${s.desc}<br>${T.tripTakes.replace("{who}", crew(s)).replace("{min}", String(s.minutes))} · <b>${T.tripBrings} ${loot(tripReward(state, s))}</b>${why && !state.trip ? ` <span class="why">${why}</span>` : ""}`;
+    return row("ic ic-trip", s.name, desc, btn(`data-trip="${s.id}"`, T.tripGo, why !== ""));
+  });
+  return `<h2>${T.tripsTitle}</h2><p>${T.tripsIntro}</p>${head}<div class="rows">${rows.join("")}</div><p class="made">${T.tripMade.replace("{n}", String(state.trips))}</p>`;
 }
 
 function welcomeBody(state: GameState): string {

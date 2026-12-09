@@ -66,6 +66,17 @@ export interface Raid {
   tip: string;
 }
 
+/** A foraging trip under way (`left` > 0) or home and waiting to be unloaded (`left` = 0): who went, and what they bring. */
+export interface Trip {
+  id: string;
+  left: number;
+  total: number;
+  ants: Partial<Record<AntType, number>>;
+  food: number;
+  jelly: number;
+  treasure: string | null;
+}
+
 export interface Quest {
   id: string;
   need: number;
@@ -110,6 +121,9 @@ export interface GameState {
   tutorial: number;
   briefed: boolean;
   stats: { dug: number; raidsWon: number; chambers: number; bosses: number };
+  /** The foraging trip out (or home and waiting), and the trips made. */
+  trip: Trip | null;
+  trips: number;
   savedAt: number;
   offlineFood: number;
   showWelcome: boolean;

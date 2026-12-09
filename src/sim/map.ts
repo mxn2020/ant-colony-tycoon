@@ -75,6 +75,8 @@ export function createGame(now: number): GameState {
     tutorial: 0,
     briefed: false,
     stats: { dug: 0, raidsWon: 0, chambers: 1, bosses: 0 },
+    trip: null,
+    trips: 0,
     savedAt: now,
     offlineFood: 0,
     showWelcome: false,

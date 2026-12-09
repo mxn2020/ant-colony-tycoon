@@ -24,6 +24,9 @@ export function playEvents(view: View): void {
     else if (e.k === "raid") banner("Raid!", "bad");
     else if (e.k === "won") banner("Raid driven off!", "good");
     else if (e.k === "quest") banner("Quest complete!", "good");
+    else if (e.k === "tripOut") floatText(view, TUNNEL + 1.2, 0.1, "Off foraging!", "#FFE58A");
+    else if (e.k === "tripHome") banner("Foragers home!", "good");
+    else if (e.k === "tripLoot") { burst(view, TUNNEL + 1.5, 0.4, 14); confetti(view, TUNNEL + 1.5, 0.4, 26); floatText(view, TUNNEL + 1.5, 0.1, `+${fmt(e.food)} food${e.jelly ? ` +${e.jelly} jelly` : ""}`, "#FFE58A"); }
   }
 }
 /** A big word across the screen for the moments that matter. */

@@ -50,5 +50,5 @@ export function antTotal(state: GameState): number {
  */
 export function population(state: GameState): number {
   const fighters = (t: AntType) => !!ANTS[t].fighter;
-  return ANT_TYPES.reduce((n, t) => n + (fighters(t) ? 0 : state.ants[t]), 0) + state.jobs.filter((j) => !fighters(j.type)).length;
+  return ANT_TYPES.reduce((n, t) => n + (fighters(t) ? 0 : state.ants[t] + (state.trip?.ants[t] ?? 0)), 0) + state.jobs.filter((j) => !fighters(j.type)).length;
 }

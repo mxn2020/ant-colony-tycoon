@@ -49,7 +49,10 @@ export function migrate(raw: Partial<GameState>): GameState | null {
   if (!Array.isArray(data.cells) || !Array.isArray(data.rooms)) {
     return null;
   }
-  return data as GameState;
+  // Fields added since the save version: a save from before them starts without a trip.
+  const state = data as GameState;
+  state.trip ??= null; state.trips ??= 0;
+  return state;
 }
 
 export function saveGame(state: GameState): void {

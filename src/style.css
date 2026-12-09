@@ -205,3 +205,24 @@ body.alarm::after { content: ""; position: fixed; inset: 0; z-index: 1; pointer-
 }
 #bar .ic-book::after, #bar .ic-quests::after, #bar .ic-settings::after { display: grid; place-items: center; height: 100%; font-size: 19px; line-height: 1; }
 #bar .ic-book::after { content: "📖"; } #bar .ic-quests::after { content: "📜"; } #bar .ic-settings::after { content: "⚙️"; }
+
+/* v6: Back on every closable panel (top-left of the card), and foraging trips. */
+.card .head { justify-content: flex-start; }
+.card .head h2 { flex: 1; }
+button.back { min-height: 38px; padding: 0 12px; font-size: 15px; font-weight: 800; border-radius: 999px; background: #fff3d6; flex: none; }
+#bar .ic-trip::after { content: "🧺"; display: grid; place-items: center; height: 100%; font-size: 19px; line-height: 1; }
+.ic.ic-trip { background-image: none; background-color: #e4f6cf; }
+.ic.ic-trip::after { content: "🧺"; display: grid; place-items: center; height: 100%; font-size: 26px; }
+#bar .trips { position: relative; }
+#bar .trips.new::after { content: ""; position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: #ff5a5a; border: 2px solid var(--ink); animation: flash 0.6s infinite alternate; }
+#bar [hidden], #top [hidden] { display: none; }
+.c-trip { pointer-events: auto; }
+.c-trip i { background: #7ed957; }
+.c-trip.home { background: #fff1a8; animation: flash 0.6s infinite alternate; }
+.trip-out { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px; border: 3px solid var(--ink); border-radius: 16px; background: #eef9df; }
+.trip-out.home { background: #fff1a8; }
+.trip-out .txt { flex: 1; display: grid; gap: 3px; }
+.trip-out .ic { width: 46px; height: 46px; border-radius: 12px; }
+.trip-out .track { display: block; height: 8px; border-radius: 99px; background: #0001; border: 2px solid var(--ink); overflow: hidden; }
+.trip-out .track em { display: block; height: 100%; background: #7ed957; }
+.made { opacity: .7; font-size: 13px; text-align: center; }
