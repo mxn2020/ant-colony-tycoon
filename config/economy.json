@@ -3,13 +3,18 @@
   "cols": 12,
   "rows": 24,
   "tunnelCol": 6,
-  "startFood": 30,
+  "startFood": 50,
   "baseStorage": 100,
   "popBase": 12,
   "popPerQueen": 4,
   "trailSize": 8,
-  "trailExtra": 0.5,
-  "trailCosts": [60, 200, 600, 1800],
+  "trailExtra": 0.75,
+  "trailCosts": [
+    60,
+    200,
+    600,
+    1800
+  ],
   "idleWorkerDig": 0.2,
   "mandibleBonus": 0.2,
   "mandibleBase": 80,
@@ -19,9 +24,9 @@
   "colonyFoodBonus": 0.05,
   "treasureStep": 3,
   "treasureBonus": 0.03,
-  "firstRaidSeconds": 240,
+  "firstRaidSeconds": 330,
   "raidEverySeconds": 300,
-  "warningSeconds": 30,
+  "warningSeconds": 45,
   "lossFood": 0.25,
   "damageSeconds": 120,
   "trapDamage": 40,
@@ -36,14 +41,82 @@
   "callSeconds": 8,
   "callCooldown": 40,
   "callCooldownCut": 4,
-  "pocket": [15, 25, 40],
+  "pocket": [
+    15,
+    25,
+    40
+  ],
   "streak": [
-    { "foodMin": 10, "jelly": 0, "soldier": false },
-    { "foodMin": 0, "jelly": 3, "soldier": false },
-    { "foodMin": 20, "jelly": 0, "soldier": false },
-    { "foodMin": 0, "jelly": 5, "soldier": false },
-    { "foodMin": 40, "jelly": 0, "soldier": false },
-    { "foodMin": 0, "jelly": 8, "soldier": false },
-    { "foodMin": 0, "jelly": 15, "soldier": true }
-  ]
+    {
+      "foodMin": 10,
+      "jelly": 0,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 3,
+      "soldier": false
+    },
+    {
+      "foodMin": 20,
+      "jelly": 0,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 5,
+      "soldier": false
+    },
+    {
+      "foodMin": 40,
+      "jelly": 0,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 8,
+      "soldier": false
+    },
+    {
+      "foodMin": 0,
+      "jelly": 15,
+      "soldier": true
+    }
+  ],
+  "retrySeconds": 180,
+  "guardSoldiers": 3,
+  "eggsPerNursery": 2,
+  "raidSeconds": 45,
+  "raidGrowth": {
+    "_": "Raids outgrow soldiers alone: raiders per raid won; each raider's health and attack per colony level above 1; and toughness (health and attack) per raid won, so raids keep growing after the last colony level.",
+    "perWin": 1.5,
+    "health": 0.8,
+    "attack": 0.6,
+    "perWinToughness": 0.2
+  },
+  "raidLoss": {
+    "_": "A lost raid: food stolen (the larger of the share of the stores and these seconds of income), the share of fighters that fall, and how many fungus farms are trampled for damageSeconds.",
+    "seconds": 90,
+    "fighters": 0.34,
+    "farms": 2
+  },
+  "raidWinSeconds": 30,
+  "raidTwists": {
+    "_": "From the raid after `fromWins` wins, each raid has a twist, picked by the number of raids won (so a lost raid comes back the same): a raider type it leans to, or `rear`, a hidden group from the back tunnel (`share` of the raiders, arriving at `at` of the raid's time) that the forecast cannot count.",
+    "fromWins": 3,
+    "cycle": [
+      "wasp",
+      "rear",
+      "beetle",
+      "termite",
+      "rear",
+      ""
+    ],
+    "lean": 0.5,
+    "rear": {
+      "share": 0.4,
+      "at": 0.33
+    }
+  },
+  "callBoost": 2
 }

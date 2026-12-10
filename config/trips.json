@@ -1,0 +1,10 @@
+{
+  "_doc": "Foraging trips: ants leave the colony for `minutes`, then come home with food worth `foodSeconds` of the colony's food rate (at least `minFood`), royal jelly, and for `treasure` a treasure not found yet. The ants are away the whole time: they neither gather nor fight. A trip opens at its colony `level`. One trip at a time.",
+  "trips": [
+    { "id": "clover", "name": "Clover Patch", "desc": "Sweet clover just past the anthill.", "level": 2, "ants": { "worker": 3 }, "minutes": 1, "foodSeconds": 120, "minFood": 60, "jelly": 0, "treasure": false },
+    { "id": "picnic", "name": "Picnic Blanket", "desc": "Crumbs everywhere! Bring a soldier to keep watch.", "level": 3, "ants": { "worker": 5, "soldier": 1 }, "minutes": 3, "foodSeconds": 420, "minFood": 300, "jelly": 1, "treasure": false },
+    { "id": "compost", "name": "Compost Heap", "desc": "Leafcutters carry home a feast for the fungus.", "level": 4, "ants": { "leafcutter": 3, "worker": 3 }, "minutes": 4, "foodSeconds": 600, "minFood": 800, "jelly": 1, "treasure": false },
+    { "id": "shed", "name": "Old Garden Shed", "desc": "Diggers dig out something shiny every time.", "level": 5, "ants": { "digger": 3, "worker": 4 }, "minutes": 5, "foodSeconds": 300, "minFood": 600, "jelly": 2, "treasure": true },
+    { "id": "hive", "name": "Beehive Edge", "desc": "Scouts sneak royal jelly past the bees, fighters guard them.", "level": 6, "ants": { "scout": 2, "soldier": 3 }, "minutes": 6, "foodSeconds": 240, "minFood": 600, "jelly": 8, "treasure": false }
+  ]
+}

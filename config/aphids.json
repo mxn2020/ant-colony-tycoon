@@ -1,0 +1,13 @@
+{
+  "_doc": "The aphid ranch on the surface: it opens at colony `level` with `start` aphids, full of honeydew. Each aphid fills with honeydew over `fillSeconds`; milking brings food worth `foodSeconds` of the colony's food rate per aphid (at least `minFood`) times how full they are, and a full herd also gives 1 royal jelly per `jellyPer` aphids. More aphids cost `costBase` food, times `costGrowth` for each one owned, up to `max`. Milking can start once the herd is `minFill` full.",
+  "level": 3,
+  "start": 1,
+  "max": 8,
+  "fillSeconds": 120,
+  "foodSeconds": 12,
+  "minFood": 10,
+  "jellyPer": 4,
+  "minFill": 0.25,
+  "costBase": 80,
+  "costGrowth": 1.9
+}

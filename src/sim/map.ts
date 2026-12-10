@@ -1,7 +1,9 @@
 import { config } from "./config";
 import { hashSeed, mulberry32 } from "./rng";
 import type { Cell, GameState, LayerName } from "./types";
-import { SAVE_VERSION } from "./types";
+import { ANT_TYPES, SAVE_VERSION, type AntType } from "./types";
+
+const NONE = Object.fromEntries(ANT_TYPES.map((t) => [t, 0])) as Record<AntType, number>;
 
 function layerOf(row: number): { name: LayerName; hardness: number; level: number } {
   if (row <= 0) {
@@ -44,10 +46,10 @@ export function createGame(now: number): GameState {
     version: SAVE_VERSION,
     food: eco.startFood,
     jelly: 0,
-    workers: 2,
-    diggers: 1,
-    soldiers: 0,
-    hatched: { worker: 2, digger: 1, soldier: 0 },
+    ants: { ...NONE, worker: 2, digger: 1 },
+    hatched: { ...NONE, worker: 2, digger: 1 },
+    scoutClock: 0,
+    announced: 1,
     cells,
     rooms: [{ id: 1, type: "nursery", col: 5, row: 1, level: 1, damagedUntil: 0 }],
     nextRoomId: 2,
@@ -60,6 +62,7 @@ export function createGame(now: number): GameState {
     rockBreakers: false,
     colonyLevel: 1,
     raidNumber: 0,
+    rearSeen: -1,
     nextRaidAt: eco.firstRaidSeconds,
     warning: 0,
     raid: null,
@@ -73,6 +76,11 @@ export function createGame(now: number): GameState {
     tutorial: 0,
     briefed: false,
     stats: { dug: 0, raidsWon: 0, chambers: 1, bosses: 0 },
+    trip: null,
+    trips: 0,
+    aphids: 0,
+    dew: 0,
+    milkings: 0,
     savedAt: now,
     offlineFood: 0,
     showWelcome: false,

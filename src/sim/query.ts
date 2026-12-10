@@ -1,5 +1,5 @@
-import { config } from "./config";
-import type { Cell, GameState, Room } from "./types";
+import { ANTS, config } from "./config";
+import { ANT_TYPES, type AntType, type Cell, type GameState, type Room } from "./types";
 
 export function at(state: GameState, col: number, row: number): Cell | null {
   const cols = config.economy.cols;
@@ -19,6 +19,11 @@ export function roomAt(state: GameState, col: number, row: number): Room | null 
   return null;
 }
 
+/** The first dug side tunnel with no chamber yet: where Build goes when no spot was tapped. */
+export function freeSideCell(state: GameState): Cell | null {
+  return state.cells.find((c) => c.dug && c.row >= 1 && c.row < config.soil.crystalRow && c.col !== config.economy.tunnelCol && !roomAt(state, c.col, c.row)) ?? null;
+}
+
 export function neighbors(state: GameState, col: number, row: number): Cell[] {
   const found: Cell[] = [];
   const spots = [
@@ -35,10 +40,15 @@ export function neighbors(state: GameState, col: number, row: number): Cell[] {
   return found;
 }
 
-export function population(state: GameState): number {
-  return state.workers + state.diggers + state.soldiers + state.jobs.length;
+export function antTotal(state: GameState): number {
+  return Object.values(state.ants).reduce((n, k) => n + k, 0);
 }
 
-export function antTotal(state: GameState): number {
-  return state.workers + state.diggers + state.soldiers;
+/**
+ * The colony's crowd that needs room: every ant and egg except the fighters, who live by the queen and in the barracks
+ * (see soldierCap). Fighters never compete with workers for space, so a raid can always be met.
+ */
+export function population(state: GameState): number {
+  const fighters = (t: AntType) => !!ANTS[t].fighter;
+  return ANT_TYPES.reduce((n, t) => n + (fighters(t) ? 0 : state.ants[t] + (state.trip?.ants[t] ?? 0)), 0) + state.jobs.filter((j) => !fighters(j.type)).length;
 }

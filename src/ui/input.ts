@@ -3,35 +3,22 @@ import { openBuild, queueLine, toggleDig } from "../sim/actions";
 import { at } from "../sim/query";
 import type { GameState } from "../sim/types";
 import { onClick, onKey } from "./inputActs";
+import { screenToGrid, screenToWorld } from "../view/layout";
+import { ranchHit } from "../view/ranch";
+import { milk, ranchFull } from "../sim/ranch";
 import { scrollBy, type View } from "../view/scene";
-import * as THREE from "three";
 
 export function bindInput(state: GameState, view: View, onSave: () => void): void {
-  const canvas = view.renderer.domElement;
+  const canvas = view.canvas;
   let drag = false;
   let moved = 0;
   let hold = 0;
   let held = false;
   let lastY = 0;
-  const ray = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
 
   const pick = (event: PointerEvent): { col: number; row: number } | null => {
     const rect = canvas.getBoundingClientRect();
-    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    ray.setFromCamera(pointer, view.camera);
-    const hits = ray.intersectObjects(view.cells, false);
-    const hit = hits[0];
-    if (!hit) {
-      return null;
-    }
-    const index = view.cells.indexOf(hit.object as THREE.Mesh);
-    const cell = state.cells[index];
-    if (!cell) {
-      return null;
-    }
-    return { col: cell.col, row: cell.row };
+    return screenToGrid(view, event.clientX - rect.left, event.clientY - rect.top);
   };
 
   canvas.addEventListener("pointerdown", (event) => {
@@ -60,7 +47,7 @@ export function bindInput(state: GameState, view: View, onSave: () => void): voi
     moved += Math.abs(dy);
     if (moved > 12) {
       window.clearTimeout(hold);
-      scrollBy(view, -dy * 0.02);
+      scrollBy(view, -dy / view.cell);
     }
   });
 
@@ -72,6 +59,14 @@ export function bindInput(state: GameState, view: View, onSave: () => void): voi
     drag = false;
     if (held || moved > 12) {
       held = false;
+      return;
+    }
+    // The aphids on the surface: a full herd is milked at a tap, otherwise the ranch opens.
+    const rect = canvas.getBoundingClientRect(), point = screenToWorld(view, event.clientX - rect.left, event.clientY - rect.top);
+    if (point && state.aphids > 0 && ranchHit(point.x, point.y)) {
+      if (ranchFull(state)) milk(state); else state.panel = "ranch";
+      blip(state, 260);
+      onSave();
       return;
     }
     const spot = pick(event);
@@ -97,7 +92,7 @@ export function bindInput(state: GameState, view: View, onSave: () => void): voi
 
   canvas.addEventListener("wheel", (event) => {
     event.preventDefault();
-    scrollBy(view, event.deltaY * 0.01);
+    scrollBy(view, event.deltaY / view.cell);
   }, { passive: false });
 
   document.addEventListener("keydown", (event) => {
@@ -105,7 +100,9 @@ export function bindInput(state: GameState, view: View, onSave: () => void): voi
   });
 
   document.body.addEventListener("click", (event) => {
-    const node = event.target;
+    // A tap on a button's label or cost counts for the button: the data lives on the button itself.
+    const hit = event.target instanceof Element ? event.target.closest("button, [data-hatch], [data-panel], [data-build], [data-queen]") : null;
+    const node = hit ?? event.target;
     if (!(node instanceof HTMLElement)) {
       return;
     }

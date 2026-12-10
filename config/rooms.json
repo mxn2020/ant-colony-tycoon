@@ -1,8 +1,52 @@
 {
-  "nursery": { "label": "Nursery", "base": 50, "growth": 3, "maxLevel": 3 },
-  "store": { "label": "Food store", "base": 40, "growth": 1.6, "maxLevel": 5, "storage": 200 },
-  "farm": { "label": "Fungus farm", "base": 120, "growth": 2, "maxLevel": 5, "foodPerSecond": 1.5 },
-  "dorm": { "label": "Dormitory", "base": 80, "growth": 1.5, "maxLevel": 1, "pop": 8 },
-  "barracks": { "label": "Barracks", "base": 150, "growth": 1.8, "maxLevel": 4, "housing": 4, "attack": 0.05 },
-  "vault": { "label": "Treasure vault", "base": 200, "growth": 1, "maxLevel": 1 }
+  "nursery": {
+    "label": "Nursery",
+    "base": 50,
+    "growth": 3,
+    "maxLevel": 3,
+    "desc": "Hatches eggs: each nursery hatches several ants at once, more per level, and faster."
+  },
+  "store": {
+    "label": "Food store",
+    "base": 40,
+    "growth": 1.6,
+    "maxLevel": 5,
+    "storage": 200,
+    "desc": "Holds food. Without enough storage, food is wasted.",
+    "countGrowth": 1.3
+  },
+  "farm": {
+    "label": "Fungus farm",
+    "base": 120,
+    "growth": 2,
+    "maxLevel": 5,
+    "foodPerSecond": 1.5,
+    "desc": "Grows fungus: steady food every second, more with leafcutters.",
+    "countGrowth": 1.45
+  },
+  "dorm": {
+    "label": "Dormitory",
+    "base": 80,
+    "growth": 1.5,
+    "maxLevel": 1,
+    "pop": 8,
+    "desc": "Room for 8 more ants."
+  },
+  "barracks": {
+    "label": "Barracks",
+    "base": 150,
+    "growth": 1.8,
+    "maxLevel": 4,
+    "housing": 4,
+    "attack": 0.05,
+    "desc": "Homes for 4 more fighters per level, and they hit 5% harder.",
+    "countGrowth": 1.5
+  },
+  "vault": {
+    "label": "Treasure vault",
+    "base": 200,
+    "growth": 1,
+    "maxLevel": 1,
+    "desc": "Shows off your treasures: every 3 found make all food a little faster."
+  }
 }

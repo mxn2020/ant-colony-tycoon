@@ -1,8 +1,68 @@
 {
-  "appetite": { "label": "Royal appetite", "costs": [3, 6, 10, 15, 22, 30] },
-  "brood": { "label": "Brood boost", "costs": [4, 8, 14, 22, 32] },
-  "call": { "label": "Queen's call", "costs": [5, 9, 15, 24, 36] },
-  "armor": { "label": "Royal armor", "costs": [4, 8, 13, 20, 30] },
-  "rest": { "label": "Royal rest", "costs": [6, 12, 20, 32] },
-  "spirit": { "label": "Colony spirit", "costs": [3, 6, 10, 16, 24] }
+  "appetite": {
+    "label": "Royal appetite",
+    "costs": [
+      3,
+      6,
+      10,
+      15,
+      22,
+      30
+    ],
+    "desc": "Every food source gives 8% more per level."
+  },
+  "brood": {
+    "label": "Brood boost",
+    "costs": [
+      4,
+      8,
+      14,
+      22,
+      32
+    ],
+    "desc": "Eggs hatch 8% faster per level; at level 4 each nursery takes one more egg."
+  },
+  "call": {
+    "label": "Queen's call",
+    "costs": [
+      5,
+      9,
+      15,
+      24,
+      36
+    ],
+    "desc": "The queen's call recharges 4 s faster per level."
+  },
+  "armor": {
+    "label": "Royal armor",
+    "costs": [
+      4,
+      8,
+      13,
+      20,
+      30
+    ],
+    "desc": "Your fighters take 6% less damage per level."
+  },
+  "rest": {
+    "label": "Royal rest",
+    "costs": [
+      6,
+      12,
+      20,
+      32
+    ],
+    "desc": "Your colony keeps gathering longer and better while you are away."
+  },
+  "spirit": {
+    "label": "Colony spirit",
+    "costs": [
+      3,
+      6,
+      10,
+      16,
+      24
+    ],
+    "desc": "Room for 4 more ants per level."
+  }
 }

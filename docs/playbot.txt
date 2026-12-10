@@ -1,0 +1,72 @@
+# Play-bot runs (npx tsx tools/playbot.ts 90 [...])
+
+## attentive
+  0:32 colony level 2  food/s 3.8
+  1:00 colony level 3  food/s 5.4
+  5:33 colony level 4  food/s 67.0
+ 10:37 colony level 5  food/s 202.9
+ 20:45 colony level 6  food/s 509.7
+ 25:56 colony level 8  food/s 615.2
+barracks 4,4,4,4,4,4,4,4,4,1  fighters soldier 6, fire 39, bullet 44, scout 58
+90 min : level 8, raids 17, lost 0, food stolen 0, food/s 767.4, ants 186
+
+## --careful
+  0:32 colony level 2  food/s 3.8
+  1:00 colony level 3  food/s 5.4
+  5:33 colony level 4  food/s 67.0
+ 10:37 colony level 5  food/s 202.9
+ 20:45 colony level 6  food/s 509.7
+ 25:54 colony level 8  food/s 615.2
+barracks 4,4,4,4,4,4,4,4,4,2  fighters soldier 11, fire 38, bullet 42, scout 60
+90 min : level 8, raids 17, lost 0, food stolen 0, food/s 737.5, ants 186
+
+## --passive
+  0:32 colony level 2  food/s 3.8
+  1:00 colony level 3  food/s 5.4
+  5:37 colony level 4  food/s 67.0
+ 10:44 colony level 5  food/s 202.9
+ 21:00 colony level 6  food/s 509.7
+ 26:15 raid 5 LOST (20300 food stolen)
+ 29:27 colony level 8  food/s 630.0
+ 44:53 raid 9 LOST (26100 food stolen)
+ 63:32 raid 13 LOST (28100 food stolen)
+ 82:05 raid 17 LOST (28100 food stolen)
+ 85:15 raid 18 LOST (14491 food stolen)
+ 88:21 raid 19 LOST (9202 food stolen)
+barracks 4,4,4,4,4,4,4,1  fighters soldier 32, fire 17, bullet 13, scout 11
+90 min : level 8, raids 19, lost 6, food stolen 126293, food/s 740.3, ants 187
+
+## --lazy
+  0:25 colony level 2  food/s 5.2
+  0:49 colony level 3  food/s 7.4
+  5:31 raid 1 LOST (153 food stolen)
+  8:32 raid 2 LOST (1095 food stolen)
+ 11:33 raid 3 LOST (1156 food stolen)
+ 14:34 raid 4 LOST (900 food stolen)
+ 17:35 raid 5 LOST (8511 food stolen)
+ 20:36 raid 6 LOST (11465 food stolen)
+ 23:37 raid 7 LOST (15085 food stolen)
+ 26:38 raid 8 LOST (15746 food stolen)
+ 29:39 raid 9 LOST (2404 food stolen)
+ 32:40 raid 10 LOST (2883 food stolen)
+ 35:41 raid 11 LOST (25100 food stolen)
+ 38:42 raid 12 LOST (25100 food stolen)
+ 41:43 raid 13 LOST (25100 food stolen)
+ 44:44 raid 14 LOST (25100 food stolen)
+ 47:45 raid 15 LOST (25100 food stolen)
+ 50:46 raid 16 LOST (25100 food stolen)
+ 53:47 raid 17 LOST (25100 food stolen)
+ 56:48 raid 18 LOST (25100 food stolen)
+ 59:49 raid 19 LOST (25100 food stolen)
+ 62:50 raid 20 LOST (25100 food stolen)
+ 65:51 raid 21 LOST (25100 food stolen)
+ 68:52 raid 22 LOST (25100 food stolen)
+ 71:53 raid 23 LOST (25100 food stolen)
+ 74:54 raid 24 LOST (25100 food stolen)
+ 77:55 raid 25 LOST (25100 food stolen)
+ 80:56 raid 26 LOST (25100 food stolen)
+ 83:57 raid 27 LOST (25100 food stolen)
+ 86:58 raid 28 LOST (25100 food stolen)
+ 89:59 raid 29 LOST (25100 food stolen)
+barracks   fighters soldier 0, fire 0, bullet 0, scout 0
+90 min (lazy): level 3, raids 29, lost 29, food stolen 536298, food/s 378.5, ants 136

@@ -1,6 +1,9 @@
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
-export type AntType = "worker" | "digger" | "soldier";
+export const ANT_TYPES = ["worker", "digger", "soldier", "nurse", "leafcutter", "fire", "bullet", "scout"] as const;
+export type AntType = (typeof ANT_TYPES)[number];
+/** Enemy kinds from config/raids.json. */
+export type EnemyKind = "spider" | "termite" | "beetle" | "scorpion" | "wasp" | "boss";
 
 export type LayerName = "surface" | "topsoil" | "clay" | "roots" | "crystal";
 
@@ -35,7 +38,9 @@ export interface HatchJob {
 }
 
 export interface Enemy {
+  kind: EnemyKind;
   name: string;
+  armor: number;
   hp: number;
   maxHp: number;
   attack: number;
@@ -45,8 +50,11 @@ export interface Enemy {
 
 export interface Raid {
   enemies: Enemy[];
-  soldierHp: number;
-  soldierMax: number;
+  /** This raid's twist ("" none, a raider kind it leans to, or "rear"), and the back-tunnel group still to come and when (raid seconds). */
+  twist?: string; rear?: Enemy[]; rearAt?: number;
+  /** The defenders' shared stamina: when it runs out, the raid is lost. */
+  guardHp: number;
+  guardMax: number;
   traps: number;
   callLeft: number;
   callCool: number;
@@ -54,6 +62,23 @@ export interface Raid {
   outcome: "" | "win" | "lose";
   jelly: number;
   food: number;
+  /** Food the raiders carried off on a loss. */
+  stolen: number;
+  /** On a loss: fighters that fell, and fungus farms trampled. */
+  fallen?: number; trampled?: number;
+  /** What to do better next time, shown on a loss. */
+  tip: string;
+}
+
+/** A foraging trip under way (`left` > 0) or home and waiting to be unloaded (`left` = 0): who went, and what they bring. */
+export interface Trip {
+  id: string;
+  left: number;
+  total: number;
+  ants: Partial<Record<AntType, number>>;
+  food: number;
+  jelly: number;
+  treasure: string | null;
 }
 
 export interface Quest {
@@ -68,10 +93,13 @@ export interface GameState {
   version: number;
   food: number;
   jelly: number;
-  workers: number;
-  diggers: number;
-  soldiers: number;
+  /** Grown ants of each type (eggs still in the nursery are in `jobs`). */
+  ants: Record<AntType, number>;
   hatched: Record<AntType, number>;
+  /** Seconds toward the scouts' next jelly drop. */
+  scoutClock: number;
+  /** The highest colony level whose new ant was already announced. */
+  announced: number;
   cells: Cell[];
   rooms: Room[];
   nextRoomId: number;
@@ -84,6 +112,8 @@ export interface GameState {
   rockBreakers: boolean;
   colonyLevel: number;
   raidNumber: number;
+  /** The raids-won count at which a back-tunnel group was last seen (a lost rear raid comes back, and then the forecast counts that group); -1 none. */
+  rearSeen: number;
   nextRaidAt: number;
   warning: number;
   raid: Raid | null;
@@ -97,6 +127,13 @@ export interface GameState {
   tutorial: number;
   briefed: boolean;
   stats: { dug: number; raidsWon: number; chambers: number; bosses: number };
+  /** The foraging trip out (or home and waiting), and the trips made. */
+  trip: Trip | null;
+  trips: number;
+  /** The aphid ranch on the surface: the herd, how full of honeydew it is (0 to 1), and the times it was milked. */
+  aphids: number;
+  dew: number;
+  milkings: number;
   savedAt: number;
   offlineFood: number;
   showWelcome: boolean;
